@@ -43,8 +43,8 @@ def invite(contact, by, *, client=None, email: str = "") -> PortalAccount:
     acc.save()
     link = f"{settings.APP_URL}/portal/accept?token={token}"
     transaction.on_commit(lambda: send_mail(
-        "Your FyndBiz 360 portal invitation",
-        f"Dear {contact.name},\n\nYou've been invited to the FyndBiz 360 self-service portal, where you can see "
+        "Your Trawerse ERP portal invitation",
+        f"Dear {contact.name},\n\nYou've been invited to the Trawerse ERP self-service portal, where you can see "
         f"your invoices and fees, pay online, track your applications and upload documents.\n\n"
         f"Set your password here (valid for {INVITE_DAYS} days):\n{link}\n", None, [email], fail_silently=True))
     log_activity(by, "portal.invited", contact, label=contact.name, email=email)

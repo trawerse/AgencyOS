@@ -356,9 +356,9 @@ def seed_records(cmd, users, depts) -> dict:
                                       user_agent="Mozilla/5.0 (Windows NT 10.0) Chrome/131")
         LoginEvent.objects.filter(pk=e.pk).update(created_at=now - timedelta(hours=rnd.randint(2, 200)))
     LoginEvent.objects.create(user=users["rahul"], email=users["rahul"].email, outcome="SUCCESS", channel="MOBILE",
-                              ip="106.51.4.20", user_agent="FyndBiz360/1.0 (Android 14)")
+                              ip="106.51.4.20", user_agent="TrawerseERP/1.0 (Android 14)")
     UserSession.objects.create(user=users["rahul"], kind="MOBILE", refresh_jti=f"demo-{rnd.getrandbits(64):x}",
-                               device_name="Pixel 8", ip="106.51.4.20", user_agent="FyndBiz360/1.0 (Android 14)")
+                               device_name="Pixel 8", ip="106.51.4.20", user_agent="TrawerseERP/1.0 (Android 14)")
     Notification.objects.create(recipient=users["rahul"], kind="SECURITY", title="New sign-in from Pixel 8",
                                 body="If this wasn't you, sign out other sessions in Settings → Security.",
                                 link="/settings/security")

@@ -65,7 +65,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
       </div>
       <div className="flex flex-wrap gap-1">
         <Button size="sm" variant="ghost" onClick={() => navigator.clipboard.writeText(text).then(() => toast.success("Copied"))}><CopyIcon /> Copy</Button>
-        <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download="fyndbiz360-recovery-codes.txt"><Button size="sm" variant="ghost"><DownloadSimpleIcon /> Download</Button></a>
+        <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download="trawerse-erp-recovery-codes.txt"><Button size="sm" variant="ghost"><DownloadSimpleIcon /> Download</Button></a>
         <Button size="sm" variant="primary" onClick={onDone}>I&apos;ve saved them</Button>
       </div>
     </div>

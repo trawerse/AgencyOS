@@ -105,7 +105,7 @@ export function LoginForm() {
     <div className="w-full max-w-[320px]">
       <div className="flex flex-col items-center text-center">
         <Logo className="size-12 rounded-[10px] [&_svg]:size-7" />
-        <h1 className="mt-5 text-[22px] leading-tight font-semibold">Log in to FyndBiz 360</h1>
+        <h1 className="mt-5 text-[22px] leading-tight font-semibold">Log in to Trawerse ERP</h1>
         <p className="mt-1 text-[14px] text-muted">Every division, team and record in one place.</p>
       </div>
 

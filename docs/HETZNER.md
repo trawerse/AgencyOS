@@ -1,6 +1,6 @@
-# Hosting FyndBiz 360 on a shared Hetzner server
+# Hosting Trawerse ERP on a shared Hetzner server
 
-FyndBiz 360 runs on the same server as other sites. The server's own Nginx keeps ports 80 and 443 and serves
+Trawerse ERP runs on the same server as other sites. The server's own Nginx keeps ports 80 and 443 and serves
 every site; FyndBiz runs in Docker, reachable only on localhost, and Nginx proxies its domain to it.
 
 ```

@@ -1,7 +1,7 @@
-# FyndBiz 360 (built on Agency OS)
+# Trawerse ERP (built on Agency OS)
 
 The operations platform for FyndBiz Global. Agency OS (people, departments, clients, projects and tasks, timesheets,
-attendance, leave, approvals and reports) is being extended stage by stage into FyndBiz 360, following
+attendance, leave, approvals and reports) is being extended stage by stage into Trawerse ERP, following
 [`docs/FyndBiz_360_SRS.md`](docs/FyndBiz_360_SRS.md). **Stage 0 (platform & access control), Stage 1 (CRM, Central Sales, Academy, automation and approvals) and
 Stage 2 (Fynd Tech IT projects: quotations, contracts, milestones, QA, bugs, deliverables, payments, support and
 profitability) and Stage 3 (Job Consultancy, Abroad Jobs, Study Abroad and India Education: candidates, employers,

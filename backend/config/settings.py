@@ -1,5 +1,5 @@
 """
-FyndBiz 360 (formerly Agency OS) — Django settings.
+Trawerse ERP (formerly Agency OS) — Django settings.
 
 All deployment-specific values come from environment variables (see
 ``backend/.env.example``). Defaults are safe for local development only.
@@ -74,7 +74,7 @@ INSTALLED_APPS = [
     "apps.projects",
     "apps.timesheets",
     "apps.attendance",
-    # FyndBiz 360 — Stage 1
+    # Trawerse ERP — Stage 1
     "apps.approvals",
     "apps.automation",
     "apps.crm",
@@ -191,7 +191,7 @@ SECURITY = {
     "SESSION_IDLE_MINUTES": env_int("SESSION_IDLE_MINUTES", 8 * 60),
     # Privileged roles (Role.is_privileged) must enrol in TOTP before using the app.
     "MFA_REQUIRED_FOR_PRIVILEGED": env_bool("MFA_REQUIRED_FOR_PRIVILEGED", True),
-    "MFA_ISSUER": env("MFA_ISSUER", "FyndBiz 360"),
+    "MFA_ISSUER": env("MFA_ISSUER", "Trawerse ERP"),
     # A fixed code every authenticator accepts, for local testing only. Defaults to 000000 in development;
     # never honoured in staging or production (startup fails if it is set there) or in automated tests.
     "MFA_TEST_CODE": "" if TESTING else env("MFA_TEST_CODE", "000000" if APP_ENV == "development" and DEBUG else ""),
@@ -342,7 +342,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "FyndBiz 360 API",
+    "TITLE": "Trawerse ERP API",
     "DESCRIPTION": "CRM and business-management platform for FyndBiz Global.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
@@ -382,7 +382,7 @@ EMAIL_PORT = env_int("EMAIL_PORT", 587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "FyndBiz 360 <no-reply@fyndbiz.local>")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Trawerse ERP <no-reply@fyndbiz.local>")
 APP_URL = env("APP_URL", "http://localhost:3005").rstrip("/")
 
 # Online payments (Part C.20). Without keys, payment links run in test mode against the app's own /pay page.

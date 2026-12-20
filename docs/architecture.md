@@ -1,6 +1,6 @@
-# FyndBiz 360 — Architecture
+# Trawerse ERP — Architecture
 
-FyndBiz 360 extends Agency OS. It keeps the existing stack and adds what the SRS needs. This page covers the plan, the
+Trawerse ERP extends Agency OS. It keeps the existing stack and adds what the SRS needs. This page covers the plan, the
 design decisions behind Stage 0, and where each concern lives in the code.
 
 ## Runtime

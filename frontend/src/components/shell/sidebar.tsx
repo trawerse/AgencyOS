@@ -17,12 +17,12 @@ import { itemForPath, navFor, type NavItem } from "./nav";
 
 interface DashboardCounts { approvals: { reviews: number; timesheets: number; leave: number; requests?: number } }
 
-/** FyndBiz 360 mark: small dark rounded-md square with an "F". */
+/** Trawerse ERP mark: small dark rounded square with a "T" whose crossbar runs on into an arrow (traverse). */
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("flex size-[22px] shrink-0 items-center justify-center rounded-[7px] bg-foreground text-background", className)}>
       <svg viewBox="0 0 24 24" className="size-[14px]" fill="none" stroke="currentColor" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M7.5 19V5h9" /><path d="M7.5 12h7" />
+        <path d="M4.5 7h14" /><path d="M15.5 4l3 3-3 3" /><path d="M11 7v12.5" />
       </svg>
     </span>
   );
@@ -127,7 +127,7 @@ function WorkspaceMenu() {
     <Menu>
       <MenuTrigger className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left transition-colors duration-[20ms] hover:bg-[var(--sidebar-hover)] data-[state=open]:bg-[var(--sidebar-hover)]">
         <Logo />
-        <span className="truncate text-[14px] font-medium">{me.organisation?.name ?? "FyndBiz 360"}</span>
+        <span className="truncate text-[14px] font-medium">{me.organisation?.name ?? "Trawerse ERP"}</span>
         <CaretDownIcon className="size-3.5 shrink-0 text-subtle" />
       </MenuTrigger>
       <MenuContent align="start" className="w-[280px]">

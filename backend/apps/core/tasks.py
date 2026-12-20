@@ -40,7 +40,7 @@ def send_notification_email(self, user_id: int, title: str, body: str = "", link
     if user is None or not user.email:
         return False
     url = f"{settings.APP_URL}{link}" if link.startswith("/") else link
-    text = "\n\n".join(p for p in (body, f"Open in FyndBiz 360: {url}" if url else "") if p)
+    text = "\n\n".join(p for p in (body, f"Open in Trawerse ERP: {url}" if url else "") if p)
     try:
         send_mail(title, text or title, None, [user.email])
     except Exception as exc:  # noqa: BLE001 — SMTP errors are retried, then dropped

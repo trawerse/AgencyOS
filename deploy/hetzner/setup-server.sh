@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time setup of FyndBiz 360 on a server whose own Nginx already serves other sites (docs/HETZNER.md).
+# One-time setup of Trawerse ERP on a server whose own Nginx already serves other sites (docs/HETZNER.md).
 # Run as root ON THE SERVER, from a copy of this folder (deploy/hetzner/). Safe to run again.
 #   sudo bash setup-server.sh app.example.com you@example.com
 #   sudo bash setup-server.sh 203.0.113.10 you@example.com      no domain yet: serve on the IP, plain HTTP

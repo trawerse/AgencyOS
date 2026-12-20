@@ -1,4 +1,4 @@
-# FyndBiz 360: the full stack. PostgreSQL + Redis + Django API + Celery worker/beat + Next.js UI.
+# Trawerse ERP: the full stack. PostgreSQL + Redis + Django API + Celery worker/beat + Next.js UI.
 #
 # Settings and secrets come from .env next to this file. Create it once with:
 #     ./deploy/init-env.sh            (writes random secrets; never commit .env)

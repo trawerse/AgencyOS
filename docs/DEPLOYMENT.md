@@ -1,4 +1,4 @@
-# Deploying FyndBiz 360
+# Deploying Trawerse ERP
 
 One Linux server runs the whole stack with Docker Compose. GitHub Actions tests every change, builds the
 images, pushes them to GitHub Container Registry (GHCR) and deploys them over SSH. Caddy serves HTTPS with

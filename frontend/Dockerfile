@@ -1,4 +1,4 @@
-# FyndBiz 360 web image (Next.js standalone server).
+# Trawerse ERP web image (Next.js standalone server).
 FROM node:22-alpine AS deps
 WORKDIR /app
 RUN corepack enable

@@ -28,7 +28,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
   const allowed = owner !== undefined && (owner !== "/settings" || pathname === "/settings");
   return (
     <div className="max-w-5xl">
-      <PageHeader icon={<GearIcon />} title="Settings" description="Your account, and how FyndBiz 360 is set up for everyone.">
+      <PageHeader icon={<GearIcon />} title="Settings" description="Your account, and how Trawerse ERP is set up for everyone.">
         <Tabs value={active} onValueChange={(v) => router.push(v)} items={tabs} />
       </PageHeader>
       {allowed ? children : <EmptyState icon={<LockSimpleIcon />} title="Not available to you" description="This part of settings isn't open to your role. Ask an administrator if you need it." />}

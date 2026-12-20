@@ -1,6 +1,6 @@
 # Assumptions and configurable defaults
 
-Where the SRS is silent or ambiguous, FyndBiz 360 picks a default, makes it configurable where practical, and records it here. Each entry: what was assumed, why, and how to change it.
+Where the SRS is silent or ambiguous, Trawerse ERP picks a default, makes it configurable where practical, and records it here. Each entry: what was assumed, why, and how to change it.
 
 ## Stage 0: platform, organisation and access control
 
@@ -56,7 +56,7 @@ Where the SRS is silent or ambiguous, FyndBiz 360 picks a default, makes it conf
 | A0.31 | Feature flags for every later-stage module ship **off**. A flag can be turned on for everyone, or for chosen departments, business units or people. | Settings → Features |
 | A0.32 | **Optimistic concurrency** applies to clients and projects now (`version` field, 409 on conflict). New modules adopt it through `AuditedModel`. Older clients that send no version are not blocked. | — |
 | A0.33 | Global search uses Postgres trigram similarity plus substring match, up to 5 results per type (8 for tasks). Results are always filtered by the same scoping as the lists. | — |
-| A0.34 | Product name in the UI: **FyndBiz 360**. The repository, database and demo emails (`@agencyos.dev`) keep their Agency OS names so existing environments keep working. | — |
+| A0.34 | Product name in the UI: **Trawerse ERP**. The repository, database and demo emails (`@agencyos.dev`) keep their Agency OS names so existing environments keep working. | — |
 
 ## Stage 1: CRM, Central Sales, Academy, automation and approvals
 

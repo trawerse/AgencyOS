@@ -1,4 +1,4 @@
-# FyndBiz 360 API image. The same image runs the API (default command), the Celery worker and beat, and the
+# Trawerse ERP API image. The same image runs the API (default command), the Celery worker and beat, and the
 # one-off migrate job; docker-compose.yml picks the command for each.
 FROM python:3.12-slim
 

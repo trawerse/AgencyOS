@@ -7,7 +7,7 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "FyndBiz 360", template: "%s · FyndBiz 360" },
+  title: { default: "Trawerse ERP", template: "%s · Trawerse ERP" },
   description: "Projects, people and time for modern agencies.",
 };
 

@@ -87,7 +87,7 @@ export default function SettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-[14px]">Appearance</p>
-              <p className="text-[12px] text-muted">Customize how FyndBiz 360 looks on your device.</p>
+              <p className="text-[12px] text-muted">Customize how Trawerse ERP looks on your device.</p>
             </div>
             <Segmented value={theme} onChange={setTheme} options={[
               { value: "light", label: "Light", icon: <SunIcon /> },
