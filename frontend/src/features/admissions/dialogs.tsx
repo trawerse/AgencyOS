@@ -212,7 +212,7 @@ export function ApplyDialog({ student, onClose, onDone }: { student: Student; on
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={`Apply for ${student.contact.name}`} size="md" description="Country-specific documents are added to the checklist."
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!pid || !intake.trim()} loading={m.isPending} onClick={() => m.mutate()}>Add application</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" missing={[!pid && "Choose a programme", !intake.trim() && "Enter an intake"]} loading={m.isPending} onClick={() => m.mutate()}>Add application</Button></>}>
       <div className="flex flex-col gap-3">
         <Field label="Programme" required error={errors.program_id}>
           <Select value={pid} onChange={(e) => { setPid(e.target.value); const p = programs.data?.results.find((x) => String(x.id) === e.target.value); if (p?.intakes.length && !p.intakes.includes(intake)) setIntake(p.intakes[0]); }}>

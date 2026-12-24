@@ -91,7 +91,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Invite to the portal" description="They get an email with a link to set a password; it's valid for 7 days."
-      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={invite.isPending} disabled={!f.contact_id} onClick={() => invite.mutate()}>Send invitation</Button></>}>
+      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={invite.isPending} missing={!f.contact_id && "Choose the person to invite"} onClick={() => invite.mutate()}>Send invitation</Button></>}>
       <div className="grid gap-3">
         <Field label="Find the person" hint="Their CRM contact, student, candidate or applicant record"><Input value={cs} onChange={(e) => setCs(e.target.value)} placeholder="Name, email or phone" /></Field>
         <Field label="Person" required error={errors.contact_id}>

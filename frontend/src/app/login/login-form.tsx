@@ -87,11 +87,11 @@ export function LoginForm() {
         </div>
         <form className="mt-8 flex flex-col gap-3" onSubmit={(ev) => { ev.preventDefault(); if (code.trim()) verify(); }}>
           <Field label="Verification code">
-            <Input autoFocus inputMode="text" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)}
+            <Input autoFocus required inputMode="text" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)}
               placeholder="123456" aria-invalid={!!error || undefined} className="h-9 tracking-widest tabular" />
           </Field>
           {error && <p role="alert" className="text-[12px] text-danger-fg animate-fade">{error}</p>}
-          <Button type="submit" variant="primary" size="lg" className="mt-1 w-full" disabled={!code.trim() || !!loading} loading={loading === "mfa"}>Verify</Button>
+          <Button type="submit" variant="primary" size="lg" className="mt-1 w-full" disabled={!!loading} loading={loading === "mfa"}>Verify</Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => { setChallenge(null); setCode(""); setError(null); }}>Use a different account</Button>
         </form>
       </div>
@@ -117,7 +117,7 @@ export function LoginForm() {
           <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password…" aria-invalid={!!error || undefined} className="h-9" />
         </Field>
         {error && <p role="alert" className="text-[12px] text-danger-fg animate-fade">{error}</p>}
-        <Button type="submit" variant="primary" size="lg" className="mt-1 w-full" disabled={!canSubmit || !!loading} loading={busy}>Continue</Button>
+        <Button type="submit" variant="primary" size="lg" className="mt-1 w-full" disabled={!!loading} loading={busy}>Continue</Button>
       </form>
 
       {SHOW_DEMO && (

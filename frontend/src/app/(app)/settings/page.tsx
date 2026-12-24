@@ -76,10 +76,10 @@ export default function SettingsPage() {
 
         <Section title="Password">
           <form className="grid gap-4 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); changePw.mutate(); }}>
-            <Field label="Current password" error={pwErrors.current_password}><Input type="password" autoComplete="current-password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} /></Field>
-            <Field label="New password" error={pwErrors.new_password}><Input type="password" autoComplete="new-password" value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} /></Field>
+            <Field label="Current password" required error={pwErrors.current_password}><Input type="password" autoComplete="current-password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} /></Field>
+            <Field label="New password" required error={pwErrors.new_password}><Input type="password" autoComplete="new-password" value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} /></Field>
             <Field label="Confirm" error={pwErrors.confirm}><Input type="password" autoComplete="new-password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></Field>
-            <div className="sm:col-span-3"><Button size="sm" type="submit" loading={changePw.isPending} disabled={!pw.current_password || !pw.new_password}>Change password</Button></div>
+            <div className="sm:col-span-3"><Button size="sm" type="submit" loading={changePw.isPending} missing={[!pw.current_password && "Enter your current password", !pw.new_password && "Enter a new password"]}>Change password</Button></div>
           </form>
         </Section>
 

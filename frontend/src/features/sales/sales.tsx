@@ -91,7 +91,7 @@ export function NewQuotationDialog({ open, onOpenChange, defaults }: { open: boo
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="New quotation" description="You'll add the lines and payment plan next. It's numbered for your department and goes to the department head for approval before it's sent."
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="q-form" loading={save.isPending} disabled={!f.title.trim() || !(f.lead_id || f.client_id)}>Create</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="q-form" loading={save.isPending} missing={[!f.title.trim() && "Enter a title", !(f.lead_id || f.client_id) && (f.party === "lead" ? "Choose a lead" : "Choose a client")]}>Create</Button></>}>
       <form id="q-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Field label="Title" required error={errors.title}><Input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Booking website with payments" /></Field>
@@ -156,7 +156,7 @@ export function ContractDialog({ open, onOpenChange, contract, defaults }: { ope
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={contract ? `Edit ${contract.number}` : "New contract"} size="lg"
       description={locked ? "Signed or approved contracts keep their value, client and dates; you can extend the end date or change the SLA." : "Contracts go to the department head and then the COO for approval."}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="c-form" loading={save.isPending} disabled={!f.title.trim() || !f.client_id}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="c-form" loading={save.isPending} missing={[!f.title.trim() && "Enter a title", !f.client_id && "Choose a client"]}>Save</Button></>}>
       <form id="c-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Title" required error={errors.title} className="sm:col-span-2"><Input autoFocus value={f.title} onChange={set("title")} disabled={locked} /></Field>
@@ -167,7 +167,7 @@ export function ContractDialog({ open, onOpenChange, contract, defaults }: { ope
         <Field label="Starts" error={errors.start_date}><Input type="date" value={f.start_date} onChange={set("start_date")} disabled={locked} /></Field>
         <Field label="Ends" error={errors.end_date}><Input type="date" value={f.end_date} onChange={set("end_date")} /></Field>
         {support && <Field label="Support SLA" error={errors.sla_policy_id}><Select value={f.sla_policy_id} onChange={set("sla_policy_id")}><option value="">Department default</option>{(policies.data ?? []).filter((p) => p.is_active).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>}
-        {support && <Field label="Support hours / month"><Input inputMode="decimal" value={f.support_hours_per_month} onChange={set("support_hours_per_month")} /></Field>}
+        {support && <Field label="Support hours / month" error={errors.support_hours_per_month}><Input inputMode="decimal" value={f.support_hours_per_month} onChange={set("support_hours_per_month")} /></Field>}
         <Field label="Payment terms" className="sm:col-span-2"><Input value={f.payment_terms} onChange={set("payment_terms")} placeholder="e.g. Quarterly in advance" /></Field>
         <Field label="Scope" className="sm:col-span-2"><Textarea rows={3} value={f.scope} onChange={set("scope")} placeholder="Services covered, exclusions" /></Field>
       </form>

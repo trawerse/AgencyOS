@@ -84,7 +84,7 @@ function NewRoleDialog({ source, onClose, onCreated }: { source: RoleDef | "new"
   return (
     <Dialog open={!!source} onOpenChange={(o) => !o && onClose()} title={copy ? `Duplicate ${copy.name}` : "New role"}
       description={copy ? "Starts with the same permissions; adjust them next." : "Starts with no permissions; grant them next."}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!f.name || !f.code} loading={save.isPending} onClick={() => save.mutate()}>Create</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" missing={[!f.name && "Enter a name", !f.code && "Enter a code"]} loading={save.isPending} onClick={() => save.mutate()}>Create</Button></>}>
       <div className="grid gap-4">
         <Field label="Name" required error={errors.name}><Input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value, code: copy ? f.code : slug(e.target.value) })} /></Field>
         <Field label="Code" required error={errors.code} hint="Lowercase identifier used in exports"><Input value={f.code} onChange={(e) => setF({ ...f, code: slug(e.target.value) })} className="font-mono" /></Field>

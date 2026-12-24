@@ -112,7 +112,7 @@ function NewPipelineDialog({ open, onOpenChange, onCreated }: { open: boolean; o
   const tpl = meta.data?.templates.find((t) => t.key === f.template);
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="New pipeline"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.name.trim() || !f.department_id} onClick={() => save.mutate()}>Create</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={[!f.name.trim() && "Enter a name", !f.department_id && "Choose a department"]} onClick={() => save.mutate()}>Create</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Start from" className="sm:col-span-2">
           <Select value={f.template} onChange={(e) => { const t = meta.data?.templates.find((x) => x.key === e.target.value); setF({ ...f, template: e.target.value, name: f.name || t?.name || "" }); }}>
@@ -160,7 +160,7 @@ function StageDialog({ pipeline, stage, open, onOpenChange, onSaved }: { pipelin
     <Dialog open={open} onOpenChange={onOpenChange} title={stage ? `Stage · ${stage.name}` : `New stage in ${pipeline.name}`}
       footer={<>
         {stage && <Button variant="ghost" className="mr-auto" onClick={() => (stage.is_archived ? archive.mutate() : setConfirm(true))}>{stage.is_archived ? <><ArchiveIcon /> Restore</> : <><TrashIcon /> Remove</>}</Button>}
-        <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.name.trim()} onClick={() => save.mutate()}>Save</Button>
+        <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={!f.name.trim() && "Enter a name"} onClick={() => save.mutate()}>Save</Button>
       </>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" required><Input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -217,9 +217,9 @@ function References() {
         )}
         {canEdit && (
           <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); add("/crm/sources", src, () => setSrc({ name: "", kind: "OTHER" })); }}>
-            <Input className="w-56" placeholder="New source" value={src.name} onChange={(e) => setSrc({ ...src, name: e.target.value })} />
+            <Input className="w-56" placeholder="New source" aria-required value={src.name} onChange={(e) => setSrc({ ...src, name: e.target.value })} />
             <Select className="w-40" value={src.kind} onChange={(e) => setSrc({ ...src, kind: e.target.value })}>{Object.entries(SOURCE_KIND).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
-            <Button size="sm" type="submit" disabled={!src.name.trim()}>Add</Button>
+            <Button size="sm" type="submit" missing={!src.name.trim() && "Enter a source name"}>Add</Button>
           </form>
         )}
       </Section>
@@ -238,9 +238,9 @@ function References() {
         )}
         {canEdit && (
           <form className="mt-3 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); add("/crm/lost-reasons", { name: reason.name, department_id: reason.department_id ? Number(reason.department_id) : null }, () => setReason({ name: "", department_id: "" })); }}>
-            <Input className="w-56" placeholder="New reason" value={reason.name} onChange={(e) => setReason({ ...reason, name: e.target.value })} />
+            <Input className="w-56" placeholder="New reason" aria-required value={reason.name} onChange={(e) => setReason({ ...reason, name: e.target.value })} />
             <Select className="w-48" value={reason.department_id} onChange={(e) => setReason({ ...reason, department_id: e.target.value })}><option value="">All departments</option>{(depts.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select>
-            <Button size="sm" type="submit" disabled={!reason.name.trim()}>Add</Button>
+            <Button size="sm" type="submit" missing={!reason.name.trim() && "Enter a reason"}>Add</Button>
           </form>
         )}
       </Section>
@@ -258,9 +258,9 @@ function References() {
         )}
         {canEdit && (
           <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); add("/crm/tags", tag, () => setTag({ name: "", color: "blue" })); }}>
-            <Input className="w-48" placeholder="New tag" value={tag.name} onChange={(e) => setTag({ ...tag, name: e.target.value })} />
+            <Input className="w-48" placeholder="New tag" aria-required value={tag.name} onChange={(e) => setTag({ ...tag, name: e.target.value })} />
             <div className="flex gap-1">{COLORS.map((c) => <button key={c} type="button" aria-pressed={tag.color === c} aria-label={c} onClick={() => setTag({ ...tag, color: c })} className="size-5 rounded ring-offset-1 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-[var(--c-blue)]" style={{ background: `var(--c-${c}-bg)` }} />)}</div>
-            <Button size="sm" type="submit" disabled={!tag.name.trim()}>Add</Button>
+            <Button size="sm" type="submit" missing={!tag.name.trim() && "Enter a tag name"}>Add</Button>
           </form>
         )}
       </Section>

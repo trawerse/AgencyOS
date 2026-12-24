@@ -175,10 +175,10 @@ function ReplyBox({ ticketId, onSent }: { ticketId: number; onSent: () => void }
   });
   return (
     <form className="mt-4 rounded-lg p-3 shadow-[inset_0_0_0_1px_var(--border-strong)]" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
-      <Textarea rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "public" ? "Reply to the client (logged as the response)" : "Note for the team; the client never sees it"} className="border-0 shadow-none" />
+      <Textarea aria-required rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={kind === "public" ? "Reply to the client (logged as the response)" : "Note for the team; the client never sees it"} className="border-0 shadow-none" />
       <div className="mt-2 flex items-center justify-between gap-2">
         <Segmented value={kind} onChange={setKind} options={[{ value: "public", label: "Reply" }, { value: "internal", label: "Internal note" }]} />
-        <Button size="sm" variant="primary" type="submit" disabled={!body.trim()} loading={send.isPending}><PaperPlaneTiltIcon /> {kind === "public" ? "Send" : "Add note"}</Button>
+        <Button size="sm" variant="primary" type="submit" missing={!body.trim() && (kind === "public" ? "Write a reply first" : "Write a note first")} loading={send.isPending}><PaperPlaneTiltIcon /> {kind === "public" ? "Send" : "Add note"}</Button>
       </div>
     </form>
   );
@@ -191,7 +191,7 @@ function StatusDialog({ to, onClose, onSubmit, loading }: { to: TicketStatus | n
   return (
     <Dialog open={!!to} onOpenChange={(o) => !o && onClose()} title={resolving ? "Resolve ticket" : "Reopen ticket"}
       description={resolving ? "Resolved tickets close by themselves after a few days unless the client comes back." : "The resolution clock restarts from where it stopped."}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={resolving && !note.trim()} loading={loading} onClick={() => onSubmit(note)}>{resolving ? "Resolve" : "Reopen"}</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" missing={resolving && !note.trim() && "Say what fixed it"} loading={loading} onClick={() => onSubmit(note)}>{resolving ? "Resolve" : "Reopen"}</Button></>}>
       <Field label={resolving ? "What fixed it" : "Why (optional)"} required={resolving}><Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
     </Dialog>
   );

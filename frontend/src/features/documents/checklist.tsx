@@ -181,9 +181,9 @@ function AddDocumentDialog({ open, onOpenChange, existing, onAdd }: { open: bool
   const options = (types.data ?? []).filter((t) => !existing.includes(t.id));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Add a document" size="sm"
-      footer={<><Button onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" disabled={!id} onClick={() => onAdd(Number(id), required)}>Add</Button></>}>
+      footer={<><Button onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" missing={!id && "Choose a document"} onClick={() => onAdd(Number(id), required)}>Add</Button></>}>
       <div className="flex flex-col gap-3">
-        <Field label="Document"><Select value={id} onChange={(e) => setId(e.target.value)}><option value="">Choose…</option>{options.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>
+        <Field label="Document" required><Select value={id} onChange={(e) => setId(e.target.value)}><option value="">Choose…</option>{options.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>
         <label className="flex items-center gap-2 text-[14px]"><input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} /> Required before submission</label>
       </div>
     </Dialog>

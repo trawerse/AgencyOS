@@ -197,7 +197,7 @@ function CorrectionDialog({ record, onClose }: { record: AttendanceRecord | null
   });
   return (
     <Dialog open={!!record} onOpenChange={(o) => !o && onClose()} title="Correct attendance" description={record ? `${record.user.full_name} · ${fmtDate(record.date, "EEE, d MMM")}` : undefined}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.note.trim()} onClick={() => save.mutate()}>Save correction</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={!f.note.trim() && "Give a reason for the correction"} onClick={() => save.mutate()}>Save correction</Button></>}>
       <div className="grid gap-4">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Check in"><Input type="time" value={f.in} onChange={(e) => setF({ ...f, in: e.target.value })} /></Field>

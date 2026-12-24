@@ -65,7 +65,7 @@ export function LogActivityDialog({ lead, open, onOpenChange, kind: initialKind 
         ) : <div />}
         <Field label="Summary" className="sm:col-span-2" error={errors.subject}><Input value={f.subject} onChange={set("subject")} placeholder={f.kind === "CALL" ? "Discussed pricing" : ""} /></Field>
         <Field label="Notes" className="sm:col-span-2"><Textarea rows={3} value={f.body} onChange={set("body")} /></Field>
-        {(f.kind === "CALL" || f.kind === "MEETING") && <Field label="Duration (minutes)"><Input inputMode="numeric" value={f.duration_minutes} onChange={set("duration_minutes")} /></Field>}
+        {(f.kind === "CALL" || f.kind === "MEETING") && <Field label="Duration (minutes)" error={errors.duration_minutes}><Input type="number" min="0" inputMode="numeric" value={f.duration_minutes} onChange={set("duration_minutes")} /></Field>}
         {isOpen && (
           <>
             <p className="pt-1 text-[12px] font-medium text-subtle sm:col-span-2">Next step</p>
@@ -212,7 +212,7 @@ export function LostDialog({ lead, stage, open, onOpenChange, onDone }: { lead: 
   const reasons = (meta.data?.lost_reasons ?? []).filter((r) => !r.department_id || r.department_id === lead.department?.id);
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={`Mark ${lead.code} as lost`} size="sm"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" disabled={!reason} loading={save.isPending} onClick={() => save.mutate()}>Mark lost</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" missing={!reason && "Choose a reason"} loading={save.isPending} onClick={() => save.mutate()}>Mark lost</Button></>}>
       <div className="grid gap-4">
         <Field label="Reason" required><Select value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Choose…</option>{reasons.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select></Field>
         <Field label="Note"><Textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} /></Field>

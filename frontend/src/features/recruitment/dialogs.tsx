@@ -311,7 +311,7 @@ export function ShortlistDialog({ candidate, vacancy, match, onClose, onDone }: 
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={`Shortlist ${candidate.name}`} description={`For ${vacancy.title}`} size="sm"
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" loading={m.isPending} disabled={match.missing.length > 0 && !reason.trim()} onClick={() => m.mutate()}>Shortlist</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" loading={m.isPending} missing={match.missing.length > 0 && !reason.trim() && "Say why you're putting them forward anyway"} onClick={() => m.mutate()}>Shortlist</Button></>}>
       <MatchBreakdown match={match} />
       {match.missing.length > 0 && (
         <Field label="Why put them forward anyway?" required error={errors.override_reason} className="mt-3">
@@ -404,7 +404,7 @@ export function CandidateFeeDialog({ candidate, onClose, onDone }: { candidate: 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={`Charge ${candidate.name}`} size="md"
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" loading={m.isPending} disabled={!!policy.data?.require_acknowledgement && !f.acknowledged} onClick={() => m.mutate()}>Record</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" loading={m.isPending} missing={[!f.amount && "Enter an amount", !!policy.data?.require_acknowledgement && !f.acknowledged && "Confirm the candidate accepted the terms"]} onClick={() => m.mutate()}>Record</Button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Charge"><Select value={f.kind} onChange={set("kind")}>{Object.entries(FEE_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Field>
         <Field label="Amount (₹)" required error={errors.amount}><Input type="number" min="0" value={f.amount} onChange={set("amount")} /></Field>
@@ -419,7 +419,7 @@ export function CandidateFeeDialog({ candidate, onClose, onDone }: { candidate: 
       {policy.data && (
         <div className="mt-4 rounded-md bg-callout px-3 py-2 text-[13px]">
           <p className="whitespace-pre-wrap text-muted">{policy.data.legal_note}</p>
-          <label className="mt-2 flex items-start gap-2 text-foreground"><input type="checkbox" className="mt-0.5" checked={f.acknowledged} onChange={(e) => setF({ ...f, acknowledged: e.target.checked })} /> The candidate has read and accepted these terms in writing.</label>
+          <label className="mt-2 flex items-start gap-2 text-foreground"><input type="checkbox" aria-required={policy.data.require_acknowledgement} className="mt-0.5" checked={f.acknowledged} onChange={(e) => setF({ ...f, acknowledged: e.target.checked })} /> The candidate has read and accepted these terms in writing.</label>
           {errors.acknowledged && <p className="mt-1 text-danger-fg">{errors.acknowledged}</p>}
         </div>
       )}

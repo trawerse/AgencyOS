@@ -158,7 +158,6 @@ export function ConfirmDialog({
   onConfirm: (note: string) => void;
 }) {
   const [note, setNote] = useState("");
-  const disabled = noteRequired && !note.trim();
   return (
     <Dialog
       open={open}
@@ -172,7 +171,7 @@ export function ConfirmDialog({
           <Button
             variant={danger ? "danger" : "primary"}
             className={danger ? "bg-danger text-white shadow-none hover:bg-[rgb(222,70,70)]" : undefined}
-            disabled={disabled}
+            missing={noteRequired && !note.trim() && `Fill in “${noteLabel ?? "Note"}” first`}
             loading={loading}
             onClick={() => { onConfirm(note); }}
           >

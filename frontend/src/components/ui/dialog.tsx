@@ -1,8 +1,28 @@
 "use client";
 
+import { useState } from "react";
 import { Dialog as D } from "radix-ui";
 import { XIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
+import { BlockedMessage } from "./button";
+
+/** Body and footer, with a line in the footer saying what's missing when an action is blocked. Unmounts with the dialog. */
+function DialogBody({ children, footer }: { children: React.ReactNode; footer?: React.ReactNode }) {
+  const [blocked, setBlocked] = useState<string | null>(null);
+  return (
+    <BlockedMessage.Provider value={setBlocked}>
+      <div className="contents" onInput={() => setBlocked(null)}>
+        <div className="overflow-y-auto px-6 py-4 scrollbar-thin">{children}</div>
+        {(footer || blocked) && (
+          <div className="flex flex-wrap justify-end gap-2 px-6 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            {blocked && <p role="alert" className="mr-auto self-center text-[13px] text-danger-fg animate-fade">{blocked}</p>}
+            {footer}
+          </div>
+        )}
+      </div>
+    </BlockedMessage.Provider>
+  );
+}
 
 /** Notion modal: centred white panel on a dark scrim. Full-width sheet on phones. */
 export function Dialog({
@@ -43,8 +63,7 @@ export function Dialog({
               <XIcon className="size-[18px]" />
             </D.Close>
           </div>
-          <div className="overflow-y-auto px-6 py-4 scrollbar-thin">{children}</div>
-          {footer && <div className="flex justify-end gap-2 px-6 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">{footer}</div>}
+          <DialogBody footer={footer}>{children}</DialogBody>
         </D.Content>
       </D.Portal>
     </D.Root>

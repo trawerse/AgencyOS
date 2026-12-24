@@ -259,11 +259,11 @@ function QaPanel({ task }: { task: TaskDetail }) {
       {task.qa_required && status !== "PASSED" && !failing && <p className="mt-1 text-[12px] text-subtle">This project needs a QA pass before the task can be marked done.</p>}
       {failing && (
         <form className="mt-2 grid gap-2" onSubmit={(e) => { e.preventDefault(); record.mutate(false); }}>
-          <Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What failed? Steps, device, expected vs actual" />
+          <Textarea autoFocus aria-required rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What failed? Steps, device, expected vs actual" />
           <label className="flex items-center gap-2 text-[13px] text-muted"><Checkbox checked={bug} onChange={(e) => setBug(e.target.checked)} /> Log it as a bug too</label>
           <div className="flex justify-end gap-1">
             <Button size="sm" variant="ghost" type="button" onClick={() => setFailing(false)}>Cancel</Button>
-            <Button size="sm" variant="danger" type="submit" disabled={!note.trim()} loading={record.isPending}>Record failure</Button>
+            <Button size="sm" variant="danger" type="submit" missing={!note.trim() && "Describe what failed"} loading={record.isPending}>Record failure</Button>
           </div>
         </form>
       )}

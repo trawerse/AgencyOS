@@ -205,7 +205,7 @@ export function ReceiptDialog({ open, onOpenChange, invoice }: { open: boolean; 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} size="sm" title="Record a receipt"
       description={invoice ? `${invoice.bill_to_name} · ${invoice.number} · ${formatINR(invoice.balance)} due` : undefined}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="rc-form" loading={save.isPending} disabled={!num(f.amount)}>Record</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="rc-form" loading={save.isPending} missing={!num(f.amount) && "Enter an amount"}>Record</Button></>}>
       <form id="rc-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {(errors.detail || errors.allocations) && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.allocations ?? errors.detail}</p>}
         <Field label="Amount received" required error={errors.amount}><Input inputMode="decimal" autoFocus value={f.amount} onChange={(e) => set("amount", e.target.value)} /></Field>
@@ -248,7 +248,7 @@ export function BillDialog({ open, onOpenChange }: { open: boolean; onOpenChange
   const set = (k: keyof typeof f, v: string) => setF((s) => ({ ...s, [k]: v }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} size="lg" title="New supplier bill" description="TDS is deducted at the supplier's section and rate. Bills go for approval before they can be paid."
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="bill-form" loading={save.isPending} disabled={!f.vendor_id}>Save draft</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="bill-form" loading={save.isPending} missing={!f.vendor_id && "Choose a supplier"}>Save draft</Button></>}>
       <form id="bill-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Supplier" required error={errors.vendor_id}>
@@ -303,7 +303,7 @@ export function PaymentDialog({ open, onOpenChange, bill }: { open: boolean; onO
   return (
     <Dialog open={open} onOpenChange={onOpenChange} size="sm" title={bill ? `Pay ${bill.vendor.name}` : "Record a payment"}
       description={bill ? `${bill.number} · ${formatINR(bill.balance)} to pay` : "Large direct expenses go for approval first. Customer refunds are paid from the credit note."}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="pay-form" loading={save.isPending} disabled={!num(f.amount)}>Record</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="pay-form" loading={save.isPending} missing={!num(f.amount) && "Enter an amount"}>Record</Button></>}>
       <form id="pay-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {(errors.detail || errors.allocations) && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.allocations ?? errors.detail}</p>}
         {!bill && (
@@ -355,7 +355,7 @@ export function JournalDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       footer={<>
         <span className={`mr-auto self-center text-[13px] tabular ${dr === cr && dr > 0 ? "text-muted" : "text-danger-fg"}`}>Dr {formatINR(dr)} · Cr {formatINR(cr)}</span>
         <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-        <Button variant="primary" type="submit" form="jv-form" loading={save.isPending} disabled={dr !== cr || dr === 0 || !f.narration.trim()}>Save draft</Button>
+        <Button variant="primary" type="submit" form="jv-form" loading={save.isPending} missing={[!f.narration.trim() && "Say why this entry is needed", dr === 0 && cr === 0 && "Enter the debit and credit amounts", dr !== cr && "Debits and credits must match"]}>Save draft</Button>
       </>}>
       <form id="jv-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {(errors.detail || errors.lines) && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.lines ?? errors.detail}</p>}
@@ -395,7 +395,7 @@ export function VendorDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="New supplier"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.name.trim()} onClick={() => save.mutate()}>Add</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={!f.name.trim() && "Enter a name"} onClick={() => save.mutate()}>Add</Button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} onChange={set("name")} /></Field>

@@ -35,7 +35,7 @@ function Accept() {
             <Field label="Password" error={fieldErr} hint="At least 8 characters; not just numbers."><Input type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
             <Field label="Repeat it" error={mismatch ? "The passwords don't match." : undefined}><Input type="password" autoComplete="new-password" required value={again} onChange={(e) => setAgain(e.target.value)} /></Field>
             {accept.isError && !fieldErr && <p className="text-[13px] text-danger-fg">{errorMessage(accept.error)}</p>}
-            <Button type="submit" variant="primary" loading={accept.isPending} disabled={mismatch || !password} className="mt-1 w-full justify-center">Continue</Button>
+            <Button type="submit" variant="primary" loading={accept.isPending} className="mt-1 w-full justify-center">Continue</Button>
           </div>
         )}
       </form>

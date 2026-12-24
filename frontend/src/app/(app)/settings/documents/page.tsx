@@ -66,10 +66,10 @@ function PresetDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () =
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title="Load a recommended checklist" size="sm"
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!f.preset || !f.department_id} loading={m.isPending} onClick={() => m.mutate()}>Load</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" missing={[!f.preset && "Choose a checklist", !f.department_id && "Choose a division"]} loading={m.isPending} onClick={() => m.mutate()}>Load</Button></>}>
       <div className="flex flex-col gap-3">
-        <Field label="Checklist" error={errors.preset}><Select value={f.preset} onChange={(e) => setF({ ...f, preset: e.target.value })}><option value="">Choose…</option>{(presets.data ?? []).map((p) => <option key={p.key} value={p.key}>{p.name} ({p.items} documents)</option>)}</Select></Field>
-        <Field label="For division" error={errors.department_id}><Select value={f.department_id} onChange={(e) => setF({ ...f, department_id: e.target.value })}><option value="">Choose…</option>{(depts.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>
+        <Field label="Checklist" required error={errors.preset}><Select value={f.preset} onChange={(e) => setF({ ...f, preset: e.target.value })}><option value="">Choose…</option>{(presets.data ?? []).map((p) => <option key={p.key} value={p.key}>{p.name} ({p.items} documents)</option>)}</Select></Field>
+        <Field label="For division" required error={errors.department_id}><Select value={f.department_id} onChange={(e) => setF({ ...f, department_id: e.target.value })}><option value="">Choose…</option>{(depts.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</Select></Field>
         {errors.detail && Object.keys(errors).length === 1 && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
       </div>
     </Dialog>

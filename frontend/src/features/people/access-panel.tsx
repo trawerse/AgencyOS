@@ -258,7 +258,7 @@ function GrantDialog({ open, onOpenChange, user, onSaved }: { open: boolean; onO
   const dept = Number(f.department_id) || null;
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Grant department access" description={`${user.full_name} will see this department's records as their roles allow.`}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" disabled={!f.department_id} loading={save.isPending} onClick={() => save.mutate()}>Grant</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" missing={!f.department_id && "Choose a department"} loading={save.isPending} onClick={() => save.mutate()}>Grant</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Department" required error={errors.department_id}>
           <Select value={f.department_id} onChange={(e) => setF({ ...f, department_id: e.target.value, business_unit_id: "" })}>

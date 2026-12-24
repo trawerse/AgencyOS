@@ -46,10 +46,10 @@ export function MfaSetupFlow({ onDone }: { onDone: () => void }) {
         <p className="text-[14px]">1. Scan the QR code with your authenticator app.</p>
         <p className="text-[13px] text-muted">Can&apos;t scan? Enter this key: <code className="font-mono text-[12px] break-all text-foreground">{setup.secret}</code></p>
         <p className="text-[14px]">2. Enter the 6-digit code it shows.</p>
-        <Field label="Verification code" error={error ?? undefined}>
+        <Field label="Verification code" required error={error ?? undefined}>
           <Input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" className="max-w-40 tracking-widest tabular" />
         </Field>
-        <Button type="submit" variant="primary" size="sm" className="w-fit" loading={confirm.isPending} disabled={code.trim().length < 6}>Verify and turn on</Button>
+        <Button type="submit" variant="primary" size="sm" className="w-fit" loading={confirm.isPending} missing={code.trim().length < 6 && "Enter the 6-digit code"}>Verify and turn on</Button>
       </form>
     </div>
   );

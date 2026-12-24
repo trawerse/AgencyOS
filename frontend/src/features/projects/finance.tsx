@@ -152,7 +152,7 @@ function PaymentDialog({ open, onOpenChange, project, onSaved }: { open: boolean
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Add a payment"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="pay-form" loading={save.isPending} disabled={!f.label.trim() || !f.amount}>Add</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="pay-form" loading={save.isPending} missing={[!f.label.trim() && "Enter a label", !f.amount && "Enter an amount"]}>Add</Button></>}>
       <form id="pay-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Label" required error={errors.label} className="sm:col-span-2"><Input autoFocus value={f.label} onChange={set("label")} placeholder="e.g. Beta release (40%)" /></Field>
@@ -181,7 +181,7 @@ function ReceiptDialog({ payment, onClose, onSaved }: { payment: Payment | null;
   });
   return (
     <Dialog open={!!payment} onOpenChange={(o) => !o && onClose()} title="Record a receipt" description={payment ? `${payment.label} · outstanding ₹${Number(payment.outstanding).toLocaleString("en-IN")}` : undefined}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="rcpt-form" loading={save.isPending} disabled={!f.amount}>Record</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="rcpt-form" loading={save.isPending} missing={!f.amount && "Enter an amount"}>Record</Button></>}>
       <form id="rcpt-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Amount (₹)" required error={errors.amount}><Input autoFocus inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
@@ -234,7 +234,7 @@ function ExpenseDialog({ open, onOpenChange, project, onSaved }: { open: boolean
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Claim an expense" description={project.name}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="exp-form" loading={save.isPending} disabled={!f.description.trim() || !f.amount}>Send for approval</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="exp-form" loading={save.isPending} missing={[!f.description.trim() && "Say what it was for", !f.amount && "Enter an amount"]}>Send for approval</Button></>}>
       <form id="exp-form" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="What for" required error={errors.description} className="sm:col-span-2"><Input autoFocus value={f.description} onChange={set("description")} placeholder="e.g. Test device for Android QA" /></Field>

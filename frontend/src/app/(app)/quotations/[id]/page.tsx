@@ -240,7 +240,7 @@ function DecideDialog({ decision, onClose, onSubmit, loading }: { decision: "ACC
   return (
     <Dialog open={!!decision} onOpenChange={(o) => !o && onClose()} title={declined ? "Client declined" : "Client accepted"}
       description={declined ? undefined : "Next: start the project (payment schedule included) and draw up the contract."}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={declined && !note.trim()} loading={loading} onClick={() => onSubmit(note)}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" missing={declined && !note.trim() && "Say why they declined"} loading={loading} onClick={() => onSubmit(note)}>Save</Button></>}>
       <Field label={declined ? "Why they declined" : "Note"} required={declined}><Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
     </Dialog>
   );
@@ -261,7 +261,7 @@ function StartProjectDialog({ open, onOpenChange, q }: { open: boolean; onOpenCh
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Start the project" description={`Contract value ₹${num(q.taxable).toLocaleString("en-IN")} (excl. GST) and ${q.payment_plan.length} scheduled payments carry over. QA sign-off is switched on.`}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="sp-form" loading={save.isPending} disabled={!f.key.trim()}>Create project</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="sp-form" loading={save.isPending} missing={!f.key.trim() && "Enter a project key"}>Create project</Button></>}>
       <form id="sp-form" className="grid gap-3 sm:grid-cols-[1fr_7rem]" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Project name" error={errors.name}><Input value={f.name} onChange={set("name")} /></Field>

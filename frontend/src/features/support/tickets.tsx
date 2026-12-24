@@ -86,7 +86,7 @@ export function NewTicketDialog({ open, onOpenChange, defaults }: { open: boolea
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Raise a support ticket" size="lg" description="The SLA clock starts now; the project manager is assigned unless you choose someone."
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="tkt-form" loading={save.isPending} disabled={!f.subject.trim() || (!f.project_id && !f.client_id)}>Raise ticket</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="tkt-form" loading={save.isPending} missing={[!f.subject.trim() && "Enter a subject", !f.project_id && !f.client_id && "Choose a project or a client"]}>Raise ticket</Button></>}>
       <form id="tkt-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Field label="Subject" required error={errors.subject}><Input autoFocus value={f.subject} onChange={set("subject")} placeholder="e.g. Contact form emails not arriving" /></Field>

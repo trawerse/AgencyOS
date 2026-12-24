@@ -110,7 +110,7 @@ function CheckInDialog({ p, ci, onClose, onDone }: { p: Placement; ci: CheckIn; 
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title={`${ci.label} check-in: ${p.candidate.name}`} size="sm"
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" disabled={outcome !== "SETTLED" && !note.trim()} loading={m.isPending} onClick={() => m.mutate()}>Save</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" missing={outcome !== "SETTLED" && !note.trim() && "Add a note"} loading={m.isPending} onClick={() => m.mutate()}>Save</Button></>}>
       <div className="flex flex-col gap-3">
         <Field label="How are they doing?"><Select value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="SETTLED">Settled in</option><option value="CONCERN">Concern raised</option><option value="LEFT">Has left</option></Select></Field>
         <Field label="Note" required={outcome !== "SETTLED"}><Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>

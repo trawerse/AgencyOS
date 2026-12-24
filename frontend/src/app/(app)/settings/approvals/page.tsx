@@ -111,7 +111,7 @@ function PolicyDialog({ cat, policy, canEdit, open, onOpenChange }: { cat: Catal
       footer={<>
         {policy && canEdit && <Button variant="ghost" className="mr-auto" onClick={() => setDeleting(true)}><TrashIcon /> Delete</Button>}
         <Button variant="ghost" onClick={() => onOpenChange(false)}>{canEdit ? "Cancel" : "Close"}</Button>
-        {canEdit && <Button variant="primary" loading={save.isPending} disabled={!f.name.trim()} onClick={() => save.mutate()}>Save</Button>}
+        {canEdit && <Button variant="primary" loading={save.isPending} missing={!f.name.trim() && "Enter a name"} onClick={() => save.mutate()}>Save</Button>}
       </>}>
       <fieldset disabled={!canEdit} className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" required><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -181,7 +181,7 @@ function Delegations() {
         </div>
       )}
       <Dialog open={adding} onOpenChange={setAdding} title="Delegate my approvals"
-        footer={<><Button variant="ghost" onClick={() => setAdding(false)}>Cancel</Button><Button variant="primary" loading={create.isPending} disabled={!f.delegate_id} onClick={() => create.mutate()}>Save</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setAdding(false)}>Cancel</Button><Button variant="primary" loading={create.isPending} missing={!f.delegate_id && "Choose who to delegate to"} onClick={() => create.mutate()}>Save</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="To" required className="sm:col-span-2"><Select value={f.delegate_id} onChange={(e) => setF({ ...f, delegate_id: e.target.value })}><option value="">Choose…</option>{(people.data ?? []).filter((p) => p.id !== me.id).map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</Select></Field>
           <Field label="From"><Input type="date" value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Field>

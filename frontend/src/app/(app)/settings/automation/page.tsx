@@ -108,7 +108,7 @@ function RuleDialog({ cat, rule, canEdit, open, onOpenChange }: { cat: Catalogue
       footer={<>
         {rule && !rule.is_system && canEdit && <Button variant="ghost" className="mr-auto" onClick={() => setDeleting(true)}><TrashIcon /> Delete</Button>}
         <Button variant="ghost" onClick={() => onOpenChange(false)}>{ro ? "Close" : "Cancel"}</Button>
-        {!ro && <Button variant="primary" loading={save.isPending} disabled={!f.name.trim()} onClick={() => save.mutate()}>Save</Button>}
+        {!ro && <Button variant="primary" loading={save.isPending} missing={!f.name.trim() && "Enter a name"} onClick={() => save.mutate()}>Save</Button>}
       </>}>
       <fieldset disabled={ro} className="grid gap-4 sm:grid-cols-2">
         <Field label="Name" required className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>

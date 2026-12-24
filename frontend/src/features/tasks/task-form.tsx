@@ -97,19 +97,14 @@ export function NewTaskDialog({
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button variant="primary" form="new-task" type="submit" loading={create.isPending} disabled={!form.title.trim() || !pid}>Create task</Button>
+          <Button variant="primary" form="new-task" type="submit" loading={create.isPending} missing={[!form.title.trim() && "Enter a task title", !pid && "Choose a project"]}>Create task</Button>
         </>
       }
     >
       <form id="new-task" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); create.mutate(); }}>
-        <input
-          autoFocus
-          value={form.title}
-          onChange={set("title")}
-          placeholder="Task title"
-          className="w-full bg-transparent text-xl font-semibold outline-none placeholder:text-subtle"
-        />
-        {errors.title && <p className="-mt-3 text-[12px] text-danger-fg">{errors.title}</p>}
+        <Field label="Task title" required error={errors.title}>
+          <Input autoFocus value={form.title} onChange={set("title")} placeholder="What needs to be done?" className="h-10 text-[16px] font-semibold" />
+        </Field>
         <Textarea value={form.description} onChange={set("description")} placeholder="Add details (optional)" rows={3} />
         <div className="grid gap-3 sm:grid-cols-2">
           {!projectId && (
@@ -147,7 +142,7 @@ export function NewTaskDialog({
             <Input type="date" value={form.due_date} onChange={set("due_date")} />
           </Field>
           <Field label="Estimate (hours)" error={errors.estimate_hours}>
-            <Input inputMode="decimal" value={form.estimate_hours} onChange={set("estimate_hours")} placeholder="e.g. 4" />
+            <Input type="number" min="0" step="0.1" inputMode="decimal" value={form.estimate_hours} onChange={set("estimate_hours")} placeholder="e.g. 4" />
           </Field>
           {openMilestones.length > 0 && (
             <Field label="Milestone" error={errors.milestone_id}>

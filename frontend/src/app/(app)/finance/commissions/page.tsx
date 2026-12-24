@@ -152,7 +152,7 @@ function PayDialog({ open, onOpenChange, ids, onDone }: { open: boolean; onOpenC
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} size="sm" title={`Pay ${ids.length} commission${ids.length === 1 ? "" : "s"}`}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={pay.isPending} disabled={!f.pay_from_id} onClick={() => pay.mutate()}>Record payment</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={pay.isPending} missing={!f.pay_from_id && "Choose the account it's paid from"} onClick={() => pay.mutate()}>Record payment</Button></>}>
       <div className="grid gap-3">
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Field label="Paid from" required error={errors.pay_from_id}><AccountSelect money value={f.pay_from_id} onChange={(v) => setF({ ...f, pay_from_id: v })} /></Field>
@@ -223,7 +223,7 @@ function PlanDialog({ value, onClose }: { value: CommissionPlan | "new" | null; 
   });
   return (
     <Dialog open={!!value} onOpenChange={(o) => !o && onClose()} size="sm" title={p ? "Edit plan" : "New commission plan"}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.name.trim() || !f.rate} onClick={() => save.mutate()}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={[!f.name.trim() && "Enter a name", !f.rate && "Enter a rate"]} onClick={() => save.mutate()}>Save</Button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -303,7 +303,7 @@ function PartnerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} size="sm" title="New partner"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.name.trim()} onClick={() => save.mutate()}>Add</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={!f.name.trim() && "Enter a name"} onClick={() => save.mutate()}>Add</Button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         {errors.detail && <p className="text-[13px] text-danger-fg sm:col-span-2">{errors.detail}</p>}
         <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -332,8 +332,8 @@ function ReferralDialog({ partner, onClose }: { partner: Partner | null; onClose
   });
   return (
     <Dialog open={!!partner} onOpenChange={(o) => !o && onClose()} size="sm" title={`Credit a customer to ${partner?.name ?? ""}`} description="Their future payments earn this partner the referral fee. A customer can be credited to one partner only."
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!contact} onClick={() => save.mutate()}>Save</Button></>}>
-      <Field label="Customer" error={errors.contact ?? errors.detail}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={!contact && "Choose a customer"} onClick={() => save.mutate()}>Save</Button></>}>
+      <Field label="Customer" required error={errors.contact ?? errors.detail}>
         <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search contacts by name or phone" />
         <Select value={contact} onChange={(e) => setContact(e.target.value)} className="mt-1.5"><option value="">Choose…</option>{(contacts.data?.results ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}{c.phone && ` · ${c.phone}`}</option>)}</Select>
       </Field>

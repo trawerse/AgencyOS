@@ -149,7 +149,7 @@ function MilestoneDialog({ project, milestone, onClose, onSaved }: { project: Pr
   });
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()} title={m ? "Edit milestone" : "New milestone"}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="ms-form" loading={save.isPending} disabled={!f.name.trim()}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="ms-form" loading={save.isPending} missing={!f.name.trim() && "Enter a name"}>Save</Button></>}>
       <form id="ms-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Field label="Name" required error={errors.name}><Input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="e.g. Beta release" /></Field>
@@ -232,7 +232,7 @@ function NewDeliverableDialog({ open, onOpenChange, project, milestones, onSaved
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="New deliverable"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="dl-form" loading={save.isPending} disabled={!f.title.trim()}>Add</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="dl-form" loading={save.isPending} missing={!f.title.trim() && "Enter a title"}>Add</Button></>}>
       <form id="dl-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Field label="Title" required error={errors.title}><Input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="e.g. Checkout UX prototype" /></Field>
@@ -257,7 +257,7 @@ function DecisionDialog({ deliverable, onClose, onSaved }: { deliverable: Delive
   });
   return (
     <Dialog open={!!deliverable} onOpenChange={(o) => !o && onClose()} title="Client decision" description={deliverable?.title}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="dec-form" loading={save.isPending} disabled={!f.client_name.trim()}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="dec-form" loading={save.isPending} missing={[!f.client_name.trim() && "Say who decided at the client", f.decision !== "APPROVED" && !f.note.trim() && "Say what changes they asked for"]}>Save</Button></>}>
       <form id="dec-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Segmented value={f.decision} onChange={(v) => setF({ ...f, decision: v })} options={[{ value: "APPROVED", label: "Approved" }, { value: "CHANGES_REQUESTED", label: "Changes requested" }]} />
@@ -350,7 +350,7 @@ function NoteDialog({ pending, onClose, onSubmit, loading }: { pending: { issue:
   useOnChange(pending ? `${pending.issue.id}${pending.action}` : null, () => setNote(""));
   return (
     <Dialog open={!!pending} onOpenChange={(o) => !o && onClose()} title={pending ? `${ISSUE_ACTION[pending.action]}: ${pending.issue.code}` : ""}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={!note.trim()} loading={loading} onClick={() => onSubmit(note)}>{pending ? ISSUE_ACTION[pending.action] : ""}</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" missing={!note.trim() && "Give a reason"} loading={loading} onClick={() => onSubmit(note)}>{pending ? ISSUE_ACTION[pending.action] : ""}</Button></>}>
       <Field label={pending?.action === "reopen" ? "Why is it reopened?" : "Why won't it be fixed?"} required><Textarea autoFocus rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
     </Dialog>
   );
@@ -370,7 +370,7 @@ export function BugDialog({ open, onOpenChange, project, onSaved, defaults }: { 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Report a bug" size="lg"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="bug-form" loading={save.isPending} disabled={!f.title.trim()}>Report</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="bug-form" loading={save.isPending} missing={!f.title.trim() && "Say what's wrong"}>Report</Button></>}>
       <form id="bug-form" className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <Field label="What's wrong" required error={errors.title}><Input autoFocus value={f.title} onChange={set("title")} placeholder="e.g. Cart total ignores the coupon" /></Field>

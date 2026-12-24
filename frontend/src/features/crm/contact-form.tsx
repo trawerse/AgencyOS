@@ -63,7 +63,7 @@ export function ContactFormDialog({ open, onOpenChange, contact }: { open: boole
   const deptUnits = (units.data ?? []).filter((u) => String(u.department_id) === f.department_id);
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={contact ? "Edit contact" : "New contact"} size="md"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" disabled={!f.name.trim() || save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Saving…" : "Save"}</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" missing={!f.name.trim() && "Enter a name"} disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? "Saving…" : "Save"}</Button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Name" required error={errors.name} className="sm:col-span-2"><Input autoFocus value={f.name} onChange={(e) => set("name", e.target.value)} /></Field>
         <Field label="Phone" error={errors.phone}><Input type="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></Field>

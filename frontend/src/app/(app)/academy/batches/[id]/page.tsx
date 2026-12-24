@@ -193,7 +193,7 @@ function Assessments({ batch, students }: { batch: Batch; students: BatchStudent
         </Table>
       )}
       <Dialog open={creating} onOpenChange={setCreating} title="New assessment"
-        footer={<><Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button><Button variant="primary" loading={create.isPending} disabled={!f.title.trim()} onClick={() => create.mutate()}>Add</Button></>}>
+        footer={<><Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button><Button variant="primary" loading={create.isPending} missing={!f.title.trim() && "Enter a title"} onClick={() => create.mutate()}>Add</Button></>}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Title" required className="sm:col-span-2" error={err.title}><Input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Kind"><Select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{Object.entries(KIND).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>

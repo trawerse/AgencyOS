@@ -91,7 +91,7 @@ function PolicyDialog({ policy, onClose }: { policy: SlaPolicy | "new" | null; o
     setF((s) => ({ ...s, targets: { ...s.targets, [k]: { ...s.targets[k], [which]: e.target.value } } }));
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()} title={existing ? `Edit ${existing.name}` : "New SLA policy"} size="lg"
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="sla-form" loading={save.isPending} disabled={!f.name.trim()}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" type="submit" form="sla-form" loading={save.isPending} missing={!f.name.trim() && "Enter a name"}>Save</Button></>}>
       <form id="sla-form" className="grid gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {errors.detail && <p className="text-[13px] text-danger-fg">{errors.detail}</p>}
         <div className="grid gap-3 sm:grid-cols-2">

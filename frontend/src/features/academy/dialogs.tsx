@@ -75,7 +75,7 @@ export function AdmitDialog({ open, onOpenChange, academyId, defaults }: {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Admit student" size="lg" description={defaults?.lead_id ? "The lead is marked won once the first payment is received." : undefined}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="admit-form" loading={save.isPending} disabled={!f.course_id}>Admit</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="admit-form" loading={save.isPending} missing={[!defaults?.lead_id && !f.name.trim() && "Enter the student's name", !f.course_id && "Choose a course"]}>Admit</Button></>}>
       <form id="admit-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
         {(academies.data?.length ?? 0) > 1 && !academyId && (
           <Field label="Academy" className="sm:col-span-2"><Select value={aid} onChange={(e) => setF((s) => ({ ...s, academy_id: e.target.value, course_id: "", batch_id: "" }))}>{academies.data!.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</Select></Field>

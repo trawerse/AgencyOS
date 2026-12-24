@@ -114,7 +114,7 @@ function EndDialog({ open, onOpenChange, onSubmit, loading }: { open: boolean; o
   useOnChange(open, () => { setOutcome("COMPLETED"); setReason(""); });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="End the contract"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant={outcome === "TERMINATED" ? "danger" : "primary"} disabled={outcome === "TERMINATED" && !reason.trim()} loading={loading} onClick={() => onSubmit({ outcome, reason })}>{outcome === "TERMINATED" ? "Terminate" : "Mark completed"}</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant={outcome === "TERMINATED" ? "danger" : "primary"} missing={outcome === "TERMINATED" && !reason.trim() && "Say why it's being terminated"} loading={loading} onClick={() => onSubmit({ outcome, reason })}>{outcome === "TERMINATED" ? "Terminate" : "Mark completed"}</Button></>}>
       <div className="grid gap-3">
         <Segmented value={outcome} onChange={setOutcome} options={[{ value: "COMPLETED", label: "Completed" }, { value: "TERMINATED", label: "Terminated early" }]} />
         <Field label={outcome === "TERMINATED" ? "Why" : "Note"} required={outcome === "TERMINATED"}><Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>

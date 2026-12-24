@@ -67,7 +67,7 @@ function Time() {
           }
         >
           {ts && (ts.status === "DRAFT" || ts.status === "REJECTED") && (
-            <Button size="sm" disabled={!d?.entries.length || isFuture} loading={submit.isPending} onClick={() => submit.mutate(ts.id)}>
+            <Button size="sm" missing={[isFuture && "This week hasn't started yet", !d?.entries.length && "Log some time before submitting the week"]} loading={submit.isPending} onClick={() => submit.mutate(ts.id)}>
               <PaperPlaneTiltIcon /> {ts.status === "REJECTED" ? "Resubmit week" : "Submit week"}
             </Button>
           )}

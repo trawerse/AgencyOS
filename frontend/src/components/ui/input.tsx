@@ -41,7 +41,7 @@ export function Field({
   label?: string; error?: string; hint?: string; children: React.ReactNode; className?: string; required?: boolean;
 }) {
   return (
-    <label className={cn("flex flex-col gap-1", className)}>
+    <label data-required={required || undefined} className={cn("flex flex-col gap-1", className)}>
       {label && (
         <span className="text-[12px] text-muted">
           {label}

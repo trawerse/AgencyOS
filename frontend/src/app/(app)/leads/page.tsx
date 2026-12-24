@@ -231,9 +231,9 @@ function SaveViewDialog({ open, onOpenChange, filters, sort, canShare, onSaved }
   });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Save view" size="sm"
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" disabled={!name.trim()} loading={save.isPending} onClick={() => save.mutate()}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" missing={!name.trim() && "Name this view"} loading={save.isPending} onClick={() => save.mutate()}>Save</Button></>}>
       <div className="grid gap-4">
-        <Field label="Name"><Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Hot leads in Kochi" /></Field>
+        <Field label="Name" required><Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Hot leads in Kochi" /></Field>
         {canShare && <Field label="Who sees it"><Select value={shared} onChange={(e) => setShared(e.target.value)}><option value="0">Only me</option><option value="1">Everyone who can open leads</option></Select></Field>}
       </div>
     </Dialog>

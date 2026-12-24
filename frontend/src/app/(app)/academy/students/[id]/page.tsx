@@ -203,8 +203,8 @@ function AllocateDialog({ e, open, onOpenChange, onSave, saving }: { e: Enrolmen
   const list = useQuery({ queryKey: ["batches", "open", String(e.course.id)], queryFn: () => api.get<Paginated<Batch>>("/academy/batches", { course: e.course.id, status: "PLANNED,ONGOING", page_size: 100 }), enabled: open });
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={e.batch ? "Move to another batch" : "Allocate a batch"}
-      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={saving} disabled={!batch} onClick={() => onSave(Number(batch))}>Save</Button></>}>
-      <Field label="Batch">
+      footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" loading={saving} missing={!batch && "Choose a batch"} onClick={() => onSave(Number(batch))}>Save</Button></>}>
+      <Field label="Batch" required>
         <Select value={batch} onChange={(ev) => setBatch(ev.target.value)}>
           <option value="">Choose…</option>
           {(list.data?.results ?? []).filter((b) => b.id !== e.batch?.id).map((b) => <option key={b.id} value={b.id} disabled={b.enrolled >= b.capacity}>{b.code} · starts {fmtShortDate(b.start_date)} · {b.enrolled}/{b.capacity}{b.enrolled >= b.capacity ? " (full)" : ""}</option>)}

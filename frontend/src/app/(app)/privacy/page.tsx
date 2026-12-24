@@ -191,6 +191,7 @@ function RequestSheet({ id, onClose }: { id: number | null; onClose: () => void 
     onSuccess: (d) => { refresh(d); setClosing(null); toast.success(d.status === "COMPLETED" ? "Request completed" : "Request rejected"); },
   });
   const open = r && (r.status === "OPEN" || r.status === "IN_PROGRESS");
+  const notReady = r && [!r.contact && "Link this request to a contact first", !r.identity_verified && "Confirm their identity first"];
   const err = [patch, build, erase].find((m) => m.isError)?.error;
   return (
     <Sheet open={!!id} onOpenChange={(o) => !o && onClose()} label="Data request">
@@ -201,8 +202,8 @@ function RequestSheet({ id, onClose }: { id: number | null; onClose: () => void 
           <p className="mt-1 text-muted">{REQUEST_KIND[r.kind].label} <Badge tone={REQUEST_STATUS[r.status].tone} className="ml-1 align-middle">{REQUEST_STATUS[r.status].label}</Badge></p>
           {canEdit && open && (
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {r.kind === "ACCESS" && <Button variant={r.has_export ? "secondary" : "primary"} loading={build.isPending} disabled={!r.contact || !r.identity_verified} onClick={() => build.mutate()}>{r.has_export ? "Rebuild copy" : "Build copy of their data"}</Button>}
-              {r.kind === "ERASURE" && <Button variant="primary" disabled={!r.contact || !r.identity_verified} onClick={() => setErasing(true)}>Erase their details…</Button>}
+              {r.kind === "ACCESS" && <Button variant={r.has_export ? "secondary" : "primary"} loading={build.isPending} missing={notReady} onClick={() => build.mutate()}>{r.has_export ? "Rebuild copy" : "Build copy of their data"}</Button>}
+              {r.kind === "ERASURE" && <Button variant="primary" missing={notReady} onClick={() => setErasing(true)}>Erase their details…</Button>}
               {r.kind !== "ERASURE" && <Button variant={r.kind === "ACCESS" ? "secondary" : "primary"} onClick={() => setClosing("COMPLETED")}>Complete</Button>}
               <Button variant="ghost" onClick={() => setClosing("REJECTED")}>Reject</Button>
             </div>

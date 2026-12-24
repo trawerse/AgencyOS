@@ -89,7 +89,7 @@ function FieldDialog({ state, onClose }: { state: CustomFieldDef | { entity: str
   const isSelect = f.type === "SELECT" || f.type === "MULTI_SELECT";
   return (
     <Dialog open={!!state} onOpenChange={(o) => !o && onClose()} title={rec ? `Edit ${rec.label}` : "New custom field"}
-      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} disabled={!f.label || !f.key} onClick={() => save.mutate()}>Save</Button></>}>
+      footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" loading={save.isPending} missing={[!f.label && "Enter a label", !f.key && "Enter a key", isSelect && !f.options.trim() && "Add at least one option"]} onClick={() => save.mutate()}>Save</Button></>}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Label" required error={errors.label}><Input autoFocus value={f.label} onChange={(e) => setF({ ...f, label: e.target.value, key: rec ? f.key : slug(e.target.value) })} /></Field>
         <Field label="Key" required error={errors.key} hint={rec ? "Can't change once created" : "Used in API and exports"}><Input value={f.key} disabled={!!rec} onChange={(e) => setF({ ...f, key: slug(e.target.value) })} className="font-mono" /></Field>

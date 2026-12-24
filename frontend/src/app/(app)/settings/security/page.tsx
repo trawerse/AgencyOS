@@ -97,9 +97,9 @@ function ConfirmWithCode({ mode, onClose, onChanged }: { mode: null | "disable" 
     <Dialog open={mode !== null} onOpenChange={(o) => !o && close()} size="sm"
       title={mode === "disable" ? "Turn off two-step verification?" : "Generate new recovery codes"}
       description={codes ? undefined : mode === "disable" ? "Enter your password to confirm." : "Your old codes stop working. Enter a code from your authenticator."}
-      footer={codes ? undefined : <><Button variant="ghost" onClick={close}>Cancel</Button><Button variant={mode === "disable" ? "danger" : "primary"} loading={run.isPending} disabled={!value} onClick={() => run.mutate()}>Confirm</Button></>}>
+      footer={codes ? undefined : <><Button variant="ghost" onClick={close}>Cancel</Button><Button variant={mode === "disable" ? "danger" : "primary"} loading={run.isPending} missing={!value && (mode === "disable" ? "Enter your password" : "Enter the verification code")} onClick={() => run.mutate()}>Confirm</Button></>}>
       {codes ? <RecoveryCodes codes={codes} onDone={close} /> : (
-        <Field label={mode === "disable" ? "Password" : "Verification code"} error={error ?? undefined}>
+        <Field label={mode === "disable" ? "Password" : "Verification code"} required error={error ?? undefined}>
           <Input autoFocus type={mode === "disable" ? "password" : "text"} value={value} onChange={(e) => setValue(e.target.value)} />
         </Field>
       )}

@@ -68,7 +68,7 @@ function ShareDialog({ entity, objectId, label, onClose }: { entity: string; obj
             { value: "user", label: "Person" }, { value: "team", label: "Team" }, { value: "department", label: "Department" },
           ]} />
           <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-            <Select aria-label="Share with" value={who} onChange={(e) => setWho(e.target.value)}>
+            <Select aria-label="Share with" aria-required value={who} onChange={(e) => setWho(e.target.value)}>
               <option value="">Choose…</option>{options?.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </Select>
             <Select aria-label="Access" value={access} onChange={(e) => setAccess(e.target.value as "READ" | "EDIT")}>
@@ -80,7 +80,7 @@ function ShareDialog({ entity, objectId, label, onClose }: { entity: string; obj
             <Field label="Reason" hint="Shown in the audit log"><Input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
           </div>
           {error && <p role="alert" className="text-[13px] text-danger-fg">{error}</p>}
-          <Button variant="primary" size="sm" className="w-fit" disabled={!who} loading={add.isPending} onClick={() => add.mutate()}>Share</Button>
+          <Button variant="primary" size="sm" className="w-fit" missing={!who && "Choose who to share with"} loading={add.isPending} onClick={() => add.mutate()}>Share</Button>
         </div>
       )}
       <p className="mb-1 text-[12px] font-medium text-subtle">Shared with</p>
