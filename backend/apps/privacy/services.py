@@ -89,13 +89,14 @@ def _row(obj) -> dict:
 def _sections(contact) -> dict[str, list]:
     from apps.academy.models import Student
     from apps.admissions.models import Applicant
-    from apps.crm.models import Activity, Lead
+    from apps.crm.models import Activity, Lead, LeadContact
     from apps.finance.models import Invoice
     from apps.recruitment.models import Candidate
 
     return {
         "relationships": list(contact.relationships.select_related("department", "business_unit")),
         "enquiries": list(Lead.all_objects.filter(contact=contact)),
+        "enquiry_contacts": list(LeadContact.objects.filter(lead__contact=contact)),
         "activities": list(Activity.objects.filter(contact=contact).exclude(is_personal=True)),
         "academy_students": list(Student.objects.filter(contact=contact).select_related("academy")),
         "education_applicants": list(Applicant.objects.filter(contact=contact)),
@@ -152,7 +153,7 @@ def anonymise_contact(contact, *, by=None, reason: str = "") -> dict:
     """Erase personal details in place. Records stay (counts, revenue, audit) but no longer identify anyone."""
     from apps.academy.models import Student
     from apps.admissions.models import Applicant
-    from apps.crm.models import Activity, Lead
+    from apps.crm.models import Activity, Lead, LeadContact
     from apps.portal.models import PortalAccount
     from apps.recruitment.models import Candidate
 
@@ -164,6 +165,7 @@ def anonymise_contact(contact, *, by=None, reason: str = "") -> dict:
     Lead.all_objects.filter(pk__in=[x.pk for x in leads]).update(
         name=label, phone="", phone_normalized="", email="", email_normalized="", company="", notes="",
         lost_note="", next_action="", utm={}, custom_data={})
+    LeadContact.objects.filter(lead__in=leads).delete()
     Activity.objects.filter(contact=contact).update(subject="Erased", body="", location="")
     Activity.objects.filter(lead__in=leads).update(body="", location="")
     Student.objects.filter(contact=contact).update(guardian_name="", guardian_phone="", institution="", notes="",

@@ -10,8 +10,8 @@ from apps.orgs.models import BusinessUnit, Department
 from apps.rbac.drf import FieldPermissionMixin
 from apps.rbac.engine import access_for
 
-from .models import (Activity, Contact, ContactRelationship, ImportJob, Lead, LeadAssignment, LeadSource,
-                     LeadStageHistory, LostReason, Pipeline, PipelineStage, Tag)
+from .models import (Activity, Contact, ContactRelationship, ImportJob, Lead, LeadAssignment, LeadContact,
+                     LeadSource, LeadStageHistory, LostReason, Pipeline, PipelineStage, Tag)
 
 
 def unit(obj, attr):
@@ -227,6 +227,34 @@ class LeadSerializer(CustomFieldsMixin, LeadListSerializer):
                     raise serializers.ValidationError(
                         {f"{locked}_id": "Use the move, assign or transfer actions to change this."})
         return attrs
+
+
+class LeadContactSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LeadContact
+        fields = ["id", "name", "phone", "email", "note", "created_at"]
+
+    def validate(self, attrs):
+        if not attrs.get("phone") and not attrs.get("email"):
+            raise serializers.ValidationError({"phone": "Enter a phone number or an email address."})
+        return attrs
+
+
+class LogSerializer(serializers.Serializer):
+    """The free-form parts of an activity being logged."""
+
+    subject = serializers.CharField(allow_blank=True)
+    body = serializers.CharField(allow_blank=True, trim_whitespace=False)
+    direction = serializers.ChoiceField(choices=Activity._meta.get_field("direction").choices, allow_blank=True)
+    location = serializers.CharField(max_length=200, allow_blank=True)
+    duration_minutes = serializers.IntegerField(min_value=0, max_value=7 * 24 * 60, allow_null=True)
+
+
+class DeletedLeadSerializer(LeadListSerializer):
+    deleted_by = UserMiniSerializer(read_only=True)
+
+    class Meta(LeadListSerializer.Meta):
+        fields = LeadListSerializer.Meta.fields + ["deleted_at", "deleted_by"]
 
 
 class LeadWriteMixin:

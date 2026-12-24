@@ -24,22 +24,24 @@ function useInvalidateLead(id?: number) {
   };
 }
 
-const LOGGABLE: ActivityKind[] = ["CALL", "MEETING", "WHATSAPP", "EMAIL", "SMS", "NOTE", "FEEDBACK"];
+const LOGGABLE: ActivityKind[] = ["CALL", "MEETING", "VISIT", "WHATSAPP", "EMAIL", "SMS", "NOTE", "FEEDBACK"];
 
 /** Record an interaction that already happened, and (for open leads) set the next step in the same breath. */
 export function LogActivityDialog({ lead, open, onOpenChange, kind: initialKind = "CALL" }: { lead: Lead; open: boolean; onOpenChange: (o: boolean) => void; kind?: ActivityKind }) {
   const invalidate = useInvalidateLead(lead.id);
-  const [f, setF] = useState({ kind: initialKind, outcome: "", subject: "", body: "", duration_minutes: "", rating: "", next_action: lead.next_action, next_follow_up_at: defaultNextFollowUp() });
+  const [f, setF] = useState({ kind: initialKind, outcome: "", direction: "OUT", location: "", subject: "", body: "", duration_minutes: "", rating: "", next_action: lead.next_action, next_follow_up_at: defaultNextFollowUp() });
   const [errors, setErrors] = useState<Errors>({});
   const isOpen = lead.status !== "WON" && lead.status !== "LOST";
   useOnChange(open ? `log:${initialKind}` : null, () => {
     setErrors({});
-    setF({ kind: initialKind, outcome: "", subject: "", body: "", duration_minutes: "", rating: "", next_action: lead.next_action || "Follow up", next_follow_up_at: defaultNextFollowUp() });
+    setF({ kind: initialKind, outcome: "", direction: "OUT", location: "", subject: "", body: "", duration_minutes: "", rating: "", next_action: lead.next_action || "Follow up", next_follow_up_at: defaultNextFollowUp() });
   });
   const save = useMutation({
     mutationFn: () => api.post<Activity>(`/crm/leads/${lead.id}/log`, {
       kind: f.kind, outcome: f.outcome, subject: f.subject, body: f.body,
       duration_minutes: f.duration_minutes ? Number(f.duration_minutes) : null,
+      ...(f.kind === "CALL" ? { direction: f.direction } : {}),
+      ...(f.kind === "MEETING" || f.kind === "VISIT" ? { location: f.location } : {}),
       ...(f.kind === "FEEDBACK" && f.rating ? { rating: Number(f.rating) } : {}),
       ...(isOpen && f.next_follow_up_at ? { next_follow_up_at: fromLocalInput(f.next_follow_up_at), next_action: f.next_action } : {}),
     }),
@@ -48,7 +50,7 @@ export function LogActivityDialog({ lead, open, onOpenChange, kind: initialKind 
     onError: (e) => setErrors(errorsOf(e)),
   });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
-  const contactKind = ["CALL", "MEETING", "WHATSAPP", "SMS", "EMAIL"].includes(f.kind);
+  const contactKind = ["CALL", "MEETING", "VISIT", "WHATSAPP", "SMS", "EMAIL"].includes(f.kind);
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={`Log activity · ${lead.name}`}
       footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="log-form" loading={save.isPending}>Save</Button></>}>
@@ -65,7 +67,9 @@ export function LogActivityDialog({ lead, open, onOpenChange, kind: initialKind 
         ) : <div />}
         <Field label="Summary" className="sm:col-span-2" error={errors.subject}><Input value={f.subject} onChange={set("subject")} placeholder={f.kind === "CALL" ? "Discussed pricing" : ""} /></Field>
         <Field label="Notes" className="sm:col-span-2"><Textarea rows={3} value={f.body} onChange={set("body")} /></Field>
-        {(f.kind === "CALL" || f.kind === "MEETING") && <Field label="Duration (minutes)" error={errors.duration_minutes}><Input type="number" min="0" inputMode="numeric" value={f.duration_minutes} onChange={set("duration_minutes")} /></Field>}
+        {f.kind === "CALL" && <Field label="Direction"><Select value={f.direction} onChange={set("direction")}><option value="OUT">Outgoing</option><option value="IN">Incoming</option></Select></Field>}
+        {(f.kind === "MEETING" || f.kind === "VISIT") && <Field label="Location" error={errors.location}><Input maxLength={200} value={f.location} onChange={set("location")} placeholder={f.kind === "VISIT" ? "Our office, client site…" : ""} /></Field>}
+        {(f.kind === "CALL" || f.kind === "MEETING" || f.kind === "VISIT") && <Field label="Duration (minutes)" error={errors.duration_minutes}><Input type="number" min="0" inputMode="numeric" value={f.duration_minutes} onChange={set("duration_minutes")} /></Field>}
         {isOpen && (
           <>
             <p className="pt-1 text-[12px] font-medium text-subtle sm:col-span-2">Next step</p>
@@ -132,10 +136,10 @@ export function ScheduleDialog({ lead, open, onOpenChange }: { lead?: Lead; open
     <Dialog open={open} onOpenChange={onOpenChange} title={lead ? `Schedule · ${lead.name}` : "New task"}
       footer={<><Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button><Button variant="primary" type="submit" form="sched-form" loading={save.isPending}>Schedule</Button></>}>
       <form id="sched-form" className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
-        <Field label="Type"><Select value={f.kind} onChange={set("kind")}>{(["CALL", "MEETING", "FOLLOW_UP", "WHATSAPP", "EMAIL", "TASK"] as ActivityKind[]).map((k) => <option key={k} value={k}>{ACTIVITY_KIND[k]}</option>)}</Select></Field>
+        <Field label="Type"><Select value={f.kind} onChange={set("kind")}>{(["CALL", "MEETING", "VISIT", "FOLLOW_UP", "WHATSAPP", "EMAIL", "TASK"] as ActivityKind[]).map((k) => <option key={k} value={k}>{ACTIVITY_KIND[k]}</option>)}</Select></Field>
         <Field label="When" error={errors.due_at}><Input type="datetime-local" value={f.due_at} onChange={set("due_at")} /></Field>
         <Field label="Subject" required className="sm:col-span-2" error={errors.subject}><Input autoFocus value={f.subject} onChange={set("subject")} /></Field>
-        {f.kind === "MEETING" && <Field label="Location" className="sm:col-span-2"><Input value={f.location} onChange={set("location")} placeholder="Office, Google Meet link…" /></Field>}
+        {(f.kind === "MEETING" || f.kind === "VISIT") && <Field label="Location" className="sm:col-span-2"><Input maxLength={200} value={f.location} onChange={set("location")} placeholder="Office, Google Meet link…" /></Field>}
         <Field label="Notes" className="sm:col-span-2"><Textarea rows={2} value={f.body} onChange={set("body")} /></Field>
       </form>
     </Dialog>

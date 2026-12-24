@@ -47,7 +47,7 @@ export interface Lead extends LeadRow {
   permissions: { edit: boolean; assign: boolean; transfer: boolean; delete: boolean; request_reassignment: boolean };
 }
 
-export type ActivityKind = "FOLLOW_UP" | "CALL" | "MEETING" | "EMAIL" | "WHATSAPP" | "SMS" | "NOTE" | "FEEDBACK" | "TASK";
+export type ActivityKind = "FOLLOW_UP" | "CALL" | "MEETING" | "VISIT" | "EMAIL" | "WHATSAPP" | "SMS" | "NOTE" | "FEEDBACK" | "TASK";
 export type ActivityStatus = "PLANNED" | "DONE" | "CANCELLED";
 export interface Activity {
   id: number; kind: ActivityKind; subject: string; body: string; status: ActivityStatus; due_at: string | null;
@@ -77,8 +77,14 @@ export interface CrmMeta {
   activity_kinds: { value: ActivityKind; label: string }[]; outcomes: { value: string; label: string }[];
   requirable_fields: { value: string; label: string }[];
   templates: { key: string; name: string; stages: string[]; won_from: string }[];
-  can: { create: boolean; import: boolean; export: boolean; assign: boolean; transfer: boolean; see_revenue: boolean; manage_settings: boolean };
+  can: { create: boolean; import: boolean; export: boolean; assign: boolean; transfer: boolean; see_revenue: boolean; manage_settings: boolean; delete: boolean };
+  filters: FilterField[];
 }
+
+export interface FilterField { key: string; label: string; type: "choice" | "text" | "date" | "number" | "bool"; ops: string[] }
+export interface Condition { field: string; op: string; value?: string | boolean }
+export interface LeadContact { id: number; name: string; phone: string; email: string; note: string; created_at: string }
+export interface DeletedLead extends LeadRow { deleted_at: string; deleted_by: UserMini | null }
 
 export interface ImportJob {
   id: number; entity: string; status: "UPLOADED" | "RUNNING" | "COMPLETED" | "FAILED" | "ROLLED_BACK"; original_name: string;
@@ -190,7 +196,7 @@ export const COLOR_TONE: Record<TagColor, Tone> = {
   gray: "neutral", brown: "brown", orange: "orange", yellow: "amber", green: "green", blue: "blue", purple: "violet", pink: "pink", red: "red",
 };
 export const ACTIVITY_KIND: Record<ActivityKind, string> = {
-  FOLLOW_UP: "Follow-up", CALL: "Call", MEETING: "Meeting", EMAIL: "Email", WHATSAPP: "WhatsApp", SMS: "SMS", NOTE: "Note",
+  FOLLOW_UP: "Follow-up", CALL: "Call", MEETING: "Meeting", VISIT: "Visit", EMAIL: "Email", WHATSAPP: "WhatsApp", SMS: "SMS", NOTE: "Note",
   FEEDBACK: "Feedback", TASK: "Task",
 };
 export const OUTCOME: Record<string, string> = {
