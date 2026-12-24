@@ -13,7 +13,7 @@ import { fmtDate, fmtRelative, formatINR } from "@/lib/format";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Callout, Progress, StatCard } from "@/components/ui/card";
-import { EmptyState, FilterSelect, Skeleton, ViewBar } from "@/components/ui/misc";
+import { EmptyState, FilterSelect, Segmented, Skeleton, ViewBar } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { FollowUp, StageBadge } from "@/features/crm/bits";
 import { DeliveryBlock } from "@/features/projects/portfolio";
@@ -147,6 +147,36 @@ interface Dept {
   follow_ups: { due_today: number; overdue: number; completed: number; due: number; completion: number | null };
   meetings: Activity[]; pending_tasks: number; pending_approvals: number; new_leads: LeadRow[]; targets: Target[];
   sources: { name: string; leads: number; won: number }[];
+  services: { name: string; leads: number; won: number; conversion_rate: number | null }[];
+}
+
+type Member = Dept["members"][number];
+const RANKINGS = [
+  { value: "won", label: "Won" }, { value: "revenue", label: "Revenue" }, { value: "calls", label: "Calls" },
+  { value: "meetings", label: "Meetings" }, { value: "assigned", label: "New leads" },
+] as const;
+
+/** Top five people by the chosen measure. Revenue only shows to people who may see it. */
+function TopPerformers({ members }: { members: Member[] }) {
+  const [by, setBy] = useState<(typeof RANKINGS)[number]["value"]>("won");
+  const options = RANKINGS.filter((r) => r.value !== "revenue" || members.some((m) => m.revenue !== undefined));
+  const score = (m: Member) => Number(m[by] ?? 0);
+  const top = members.filter((m) => score(m) > 0).sort((a, b) => score(b) - score(a)).slice(0, 5);
+  return (
+    <div>
+      <Segmented size="sm" value={by} onChange={setBy} options={[...options]} />
+      {!top.length ? <p className="py-3 text-[14px] text-subtle">Nothing to rank in this period.</p> : (
+        <ol className="mt-3 flex flex-col gap-2">
+          {top.map((m) => (
+            <li key={m.id} className="text-[14px]">
+              <div className="mb-0.5 flex justify-between gap-3"><span className="truncate">{m.full_name}</span><span className="text-[13px] text-muted tabular">{by === "revenue" ? formatINR(score(m), { decimals: 0 }) : score(m)}</span></div>
+              <div className="h-1.5 rounded-full bg-[var(--c-green-bg)]"><div className="h-full rounded-full bg-[var(--c-green)]" style={{ width: `${(score(m) / score(top[0])) * 100}%` }} /></div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
 }
 
 export function DepartmentView() {
@@ -261,6 +291,15 @@ export function DepartmentView() {
           )}
         </Block>
         <Block title="Meetings this week" icon={<CalendarIcon />}><ActivityList items={d.meetings} empty="No meetings booked." showDay /></Block>
+        <Block title="By service" icon={<FunnelIcon />}>
+          {!d.services.length ? <p className="py-2 text-[14px] text-subtle">No new leads in this period.</p> : (
+            <Table>
+              <thead><tr><Th>Interested in</Th><Th align="right">Leads</Th><Th align="right">Won</Th><Th align="right">Conversion</Th></tr></thead>
+              <tbody>{d.services.map((s) => <Tr key={s.name}><Td>{s.name}</Td><Td align="right" className="tabular">{s.leads}</Td><Td align="right" className="tabular">{s.won}</Td><Td align="right" className="tabular">{s.conversion_rate ?? 0}%</Td></Tr>)}</tbody>
+            </Table>
+          )}
+        </Block>
+        <Block title="Top performers" icon={<UsersIcon />}><TopPerformers members={d.members} /></Block>
         <Block title="Latest leads" icon={<FunnelIcon />} href="/leads">
           {!d.new_leads.length ? <p className="py-2 text-[14px] text-subtle">No new leads.</p> : (
             <ul className="flex flex-col">

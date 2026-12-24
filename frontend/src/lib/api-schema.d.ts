@@ -2502,6 +2502,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crm/leads/{id}/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Other people to reach about this lead. */
+        get: operations["crm_leads_contacts_retrieve"];
+        put?: never;
+        /** @description Other people to reach about this lead. */
+        post: operations["crm_leads_contacts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/leads/{id}/contacts/{contact_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["crm_leads_contacts_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crm/leads/{id}/convert": {
         parameters: {
             query?: never;
@@ -2599,6 +2633,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/crm/leads/bin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["crm_leads_bin_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/crm/leads/board": {
         parameters: {
             query?: never;
@@ -2657,6 +2707,22 @@ export interface paths {
         get: operations["crm_leads_export_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/leads/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["crm_leads_restore_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2800,6 +2866,23 @@ export interface paths {
         };
         /** @description Daily work plan (SRS Module 3): what's due today, what's overdue, and today's activity so far. */
         get: operations["crm_planner_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/crm/reports/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Calls logged in a period: how many connected, for how long, and split by result, source, stage and person. */
+        get: operations["crm_reports_calls_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5448,6 +5531,288 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/privacy/breaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_breaches_list"];
+        put?: never;
+        post: operations["privacy_breaches_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/breaches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_breaches_retrieve"];
+        put: operations["privacy_breaches_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["privacy_breaches_partial_update"];
+        trace?: never;
+    };
+    "/api/privacy/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description ``GET ?contact=`` the current state per purpose plus history; ``POST`` records a grant or withdrawal. */
+        get: operations["privacy_consents_retrieve"];
+        put?: never;
+        /** @description ``GET ?contact=`` the current state per purpose plus history; ``POST`` records a grant or withdrawal. */
+        post: operations["privacy_consents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The published notice, for public forms, the portal and the payment page. */
+        get: operations["privacy_notice_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Drafts can be edited; a published version is frozen. Publishing a new version replaces the old one. */
+        get: operations["privacy_notices_list"];
+        put?: never;
+        /** @description Drafts can be edited; a published version is frozen. Publishing a new version replaces the old one. */
+        post: operations["privacy_notices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/notices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description Drafts can be edited; a published version is frozen. Publishing a new version replaces the old one. */
+        put: operations["privacy_notices_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Drafts can be edited; a published version is frozen. Publishing a new version replaces the old one. */
+        patch: operations["privacy_notices_partial_update"];
+        trace?: never;
+    };
+    "/api/privacy/notices/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Drafts can be edited; a published version is frozen. Publishing a new version replaces the old one. */
+        post: operations["privacy_notices_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Find the data principal behind a request by name, email or phone, across every division. */
+        get: operations["privacy_people_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_requests_list"];
+        put?: never;
+        post: operations["privacy_requests_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_requests_retrieve"];
+        put: operations["privacy_requests_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["privacy_requests_partial_update"];
+        trace?: never;
+    };
+    "/api/privacy/requests/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_requests_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/requests/{id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_requests_download_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/requests/{id}/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_requests_erase_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/requests/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["privacy_requests_export_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/requests/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_requests_preview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/privacy/retention": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_retention_retrieve"];
+        put?: never;
+        /** @description Run one policy now. */
+        post: operations["privacy_retention_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["privacy_retention_partial_update"];
+        trace?: never;
+    };
+    "/api/privacy/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["privacy_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/project-expenses": {
         parameters: {
             query?: never;
@@ -7816,7 +8181,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description People directory, scoped by ``people.view``; account changes need ``people.edit`` over the person. */
+        /** @description Adds what the viewer may open about this person, so the page asks only for what it can show. */
         get: operations["users_retrieve"];
         /** @description People directory, scoped by ``people.view``; account changes need ``people.edit`` over the person. */
         put: operations["users_update"];
@@ -8117,6 +8482,7 @@ export interface components {
          * @description * `FOLLOW_UP` - Follow-up
          *     * `CALL` - Call
          *     * `MEETING` - Meeting
+         *     * `VISIT` - Visit
          *     * `EMAIL` - Email
          *     * `WHATSAPP` - WhatsApp
          *     * `SMS` - SMS
@@ -8125,7 +8491,7 @@ export interface components {
          *     * `TASK` - Task
          * @enum {string}
          */
-        ActivityKindEnum: "FOLLOW_UP" | "CALL" | "MEETING" | "EMAIL" | "WHATSAPP" | "SMS" | "NOTE" | "FEEDBACK" | "TASK";
+        ActivityKindEnum: "FOLLOW_UP" | "CALL" | "MEETING" | "VISIT" | "EMAIL" | "WHATSAPP" | "SMS" | "NOTE" | "FEEDBACK" | "TASK";
         ActivityLog: {
             readonly id: number;
             readonly actor: components["schemas"]["UserMini"];
@@ -8647,6 +9013,67 @@ export interface components {
         BillingTypeEnum: "FIXED" | "TM" | "RETAINER" | "NON_BILLABLE";
         /** @enum {unknown} */
         BlankEnum: "";
+        Breach: {
+            readonly id: number;
+            readonly number: string;
+            title: string;
+            description?: string;
+            severity?: components["schemas"]["BreachSeverityEnum"];
+            readonly severity_label: string;
+            status?: components["schemas"]["BreachStatusEnum"];
+            readonly status_label: string;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            /** Format: date-time */
+            detected_at?: string;
+            /** @description e.g. names, phone numbers, passports */
+            data_categories?: string;
+            affected_count?: number | null;
+            actions_taken?: string;
+            /** Format: date-time */
+            board_notified_at?: string | null;
+            /** Format: date-time */
+            principals_notified_at?: string | null;
+            /** Format: date-time */
+            readonly board_due_at: string;
+            /** Format: date-time */
+            readonly closed_at: string | null;
+            readonly reported_by: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        BreachRequest: {
+            title: string;
+            description?: string;
+            severity?: components["schemas"]["BreachSeverityEnum"];
+            status?: components["schemas"]["BreachStatusEnum"];
+            /** Format: date-time */
+            occurred_at?: string | null;
+            /** Format: date-time */
+            detected_at?: string;
+            /** @description e.g. names, phone numbers, passports */
+            data_categories?: string;
+            affected_count?: number | null;
+            actions_taken?: string;
+            /** Format: date-time */
+            board_notified_at?: string | null;
+            /** Format: date-time */
+            principals_notified_at?: string | null;
+        };
+        /**
+         * @description * `LOW` - Low
+         *     * `MEDIUM` - Medium
+         *     * `HIGH` - High
+         * @enum {string}
+         */
+        BreachSeverityEnum: "LOW" | "MEDIUM" | "HIGH";
+        /**
+         * @description * `OPEN` - Open
+         *     * `CONTAINED` - Contained
+         *     * `CLOSED` - Closed
+         * @enum {string}
+         */
+        BreachStatusEnum: "OPEN" | "CONTAINED" | "CLOSED";
         Budget: {
             readonly id: number;
             /** @description e.g. 2026-27 */
@@ -9359,6 +9786,57 @@ export interface components {
          * @enum {string}
          */
         CustomFieldDefinitionTypeEnum: "TEXT" | "LONG_TEXT" | "NUMBER" | "DECIMAL" | "DATE" | "BOOLEAN" | "SELECT" | "MULTI_SELECT" | "EMAIL" | "PHONE" | "URL";
+        DataRequest: {
+            readonly id: number;
+            readonly number: string;
+            kind: components["schemas"]["Kind498Enum"];
+            readonly kind_label: string;
+            readonly status: components["schemas"]["DataStatusEnum"];
+            readonly status_label: string;
+            contact?: number | null;
+            readonly contact_name: string;
+            requester_name: string;
+            /** Format: email */
+            requester_email?: string;
+            requester_phone?: string;
+            details?: string;
+            identity_verified?: boolean;
+            /** Format: date-time */
+            received_at?: string;
+            /** Format: date */
+            readonly due_on: string;
+            readonly overdue: string;
+            readonly assigned_to: string;
+            resolution?: string;
+            /** Format: date-time */
+            readonly completed_at: string | null;
+            readonly completed_by: string;
+            readonly has_export: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        DataRequestRequest: {
+            kind: components["schemas"]["Kind498Enum"];
+            contact?: number | null;
+            requester_name: string;
+            /** Format: email */
+            requester_email?: string;
+            requester_phone?: string;
+            details?: string;
+            identity_verified?: boolean;
+            /** Format: date-time */
+            received_at?: string;
+            assigned_to_id?: number | null;
+            resolution?: string;
+        };
+        /**
+         * @description * `OPEN` - Received
+         *     * `IN_PROGRESS` - In progress
+         *     * `COMPLETED` - Completed
+         *     * `REJECTED` - Rejected
+         * @enum {string}
+         */
+        DataStatusEnum: "OPEN" | "IN_PROGRESS" | "COMPLETED" | "REJECTED";
         /**
          * @description * `SUBMITTED` - Submitted
          *     * `APPROVED` - Approved
@@ -10378,7 +10856,7 @@ export interface components {
             description?: string;
             /** @description Steps to reproduce */
             steps?: string;
-            severity?: components["schemas"]["SeverityEnum"];
+            severity?: components["schemas"]["SeverityB7fEnum"];
             status?: components["schemas"]["IssueStatusEnum"];
             source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
@@ -10407,7 +10885,7 @@ export interface components {
             description?: string;
             /** @description Steps to reproduce */
             steps?: string;
-            severity?: components["schemas"]["SeverityEnum"];
+            severity?: components["schemas"]["SeverityB7fEnum"];
             status?: components["schemas"]["IssueStatusEnum"];
             source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
@@ -10433,7 +10911,7 @@ export interface components {
             description?: string;
             /** @description Steps to reproduce */
             steps?: string;
-            severity?: components["schemas"]["SeverityEnum"];
+            severity?: components["schemas"]["SeverityB7fEnum"];
             source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
@@ -10447,7 +10925,7 @@ export interface components {
             description?: string;
             /** @description Steps to reproduce */
             steps?: string;
-            severity?: components["schemas"]["SeverityEnum"];
+            severity?: components["schemas"]["SeverityB7fEnum"];
             source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
@@ -10666,6 +11144,15 @@ export interface components {
          * @enum {string}
          */
         Kind39cEnum: "EXPENSE" | "DISCOUNT" | "REFUND" | "LEAVE" | "SALARY" | "PURCHASE" | "QUOTATION" | "CONTRACT" | "LEAD_REASSIGNMENT" | "FINANCIAL_ADJUSTMENT";
+        /**
+         * @description * `ACCESS` - Access: a copy of their data
+         *     * `CORRECTION` - Correction or update
+         *     * `ERASURE` - Erasure
+         *     * `GRIEVANCE` - Grievance
+         *     * `NOMINATION` - Nominate someone
+         * @enum {string}
+         */
+        Kind498Enum: "ACCESS" | "CORRECTION" | "ERASURE" | "GRIEVANCE" | "NOMINATION";
         /**
          * @description * `SERVICE` - Service line
          *     * `ACADEMY` - Academy
@@ -11057,6 +11544,27 @@ export interface components {
             hours?: number;
             position?: number;
         };
+        Notice: {
+            readonly id: number;
+            version: string;
+            /** @description Markdown */
+            body: string;
+            grievance_officer?: string;
+            /** Format: email */
+            grievance_email?: string;
+            /** Format: date-time */
+            readonly published_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        NoticeRequest: {
+            version: string;
+            /** @description Markdown */
+            body: string;
+            grievance_officer?: string;
+            /** Format: email */
+            grievance_email?: string;
+        };
         Notification: {
             readonly id: number;
             readonly actor: components["schemas"]["UserMini"];
@@ -11120,6 +11628,7 @@ export interface components {
         PaginatedAttendanceList: components["schemas"]["Attendance"][];
         PaginatedBatchList: components["schemas"]["Batch"][];
         PaginatedBillList: components["schemas"]["Bill"][];
+        PaginatedBreachList: components["schemas"]["Breach"][];
         PaginatedCampaignList: components["schemas"]["Campaign"][];
         PaginatedCandidateListList: components["schemas"]["CandidateList"][];
         PaginatedClientList: components["schemas"]["Client"][];
@@ -11127,6 +11636,7 @@ export interface components {
         PaginatedContactList: components["schemas"]["Contact"][];
         PaginatedContractList: components["schemas"]["Contract"][];
         PaginatedCourseList: components["schemas"]["Course"][];
+        PaginatedDataRequestList: components["schemas"]["DataRequest"][];
         PaginatedEmployeeProfileList: components["schemas"]["EmployeeProfile"][];
         PaginatedEmployerList: components["schemas"]["Employer"][];
         PaginatedExpenseList: components["schemas"]["Expense"][];
@@ -11140,6 +11650,7 @@ export interface components {
         PaginatedKPIEntryList: components["schemas"]["KPIEntry"][];
         PaginatedLeadListList: components["schemas"]["LeadList"][];
         PaginatedLeaveRequestList: components["schemas"]["LeaveRequest"][];
+        PaginatedNoticeList: components["schemas"]["Notice"][];
         PaginatedNotificationList: components["schemas"]["Notification"][];
         PaginatedPartnerList: components["schemas"]["Partner"][];
         PaginatedPaymentLinkList: components["schemas"]["PaymentLink"][];
@@ -11373,6 +11884,24 @@ export interface components {
             paid_amount?: string;
             notes?: string;
         };
+        PatchedBreachRequest: {
+            title?: string;
+            description?: string;
+            severity?: components["schemas"]["BreachSeverityEnum"];
+            status?: components["schemas"]["BreachStatusEnum"];
+            /** Format: date-time */
+            occurred_at?: string | null;
+            /** Format: date-time */
+            detected_at?: string;
+            /** @description e.g. names, phone numbers, passports */
+            data_categories?: string;
+            affected_count?: number | null;
+            actions_taken?: string;
+            /** Format: date-time */
+            board_notified_at?: string | null;
+            /** Format: date-time */
+            principals_notified_at?: string | null;
+        };
         PatchedBudgetRequest: {
             /** @description e.g. 2026-27 */
             financial_year?: string;
@@ -11571,6 +12100,20 @@ export interface components {
             help_text?: string;
             position?: number;
             is_active?: boolean;
+        };
+        PatchedDataRequestRequest: {
+            kind?: components["schemas"]["Kind498Enum"];
+            contact?: number | null;
+            requester_name?: string;
+            /** Format: email */
+            requester_email?: string;
+            requester_phone?: string;
+            details?: string;
+            identity_verified?: boolean;
+            /** Format: date-time */
+            received_at?: string;
+            assigned_to_id?: number | null;
+            resolution?: string;
         };
         PatchedDelegationRequest: {
             user_id?: number;
@@ -11788,7 +12331,7 @@ export interface components {
             description?: string;
             /** @description Steps to reproduce */
             steps?: string;
-            severity?: components["schemas"]["SeverityEnum"];
+            severity?: components["schemas"]["SeverityB7fEnum"];
             source?: components["schemas"]["Source6f7Enum"];
             /** @description e.g. staging, production, iOS 18 */
             environment?: string;
@@ -11933,6 +12476,14 @@ export interface components {
              */
             amount?: string | null;
             requires_client_approval?: boolean;
+        };
+        PatchedNoticeRequest: {
+            version?: string;
+            /** @description Markdown */
+            body?: string;
+            grievance_officer?: string;
+            /** Format: email */
+            grievance_email?: string;
         };
         PatchedPartnerRequest: {
             name?: string;
@@ -13819,7 +14370,7 @@ export interface components {
          *     * `TRIVIAL` - Trivial
          * @enum {string}
          */
-        SeverityEnum: "CRITICAL" | "MAJOR" | "MINOR" | "TRIVIAL";
+        SeverityB7fEnum: "CRITICAL" | "MAJOR" | "MINOR" | "TRIVIAL";
         Shift: {
             readonly id: number;
             name: string;
@@ -20867,6 +21418,76 @@ export interface operations {
             };
         };
     };
+    crm_leads_contacts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lead. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
+                };
+            };
+        };
+    };
+    crm_leads_contacts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this lead. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
+                };
+            };
+        };
+    };
+    crm_leads_contacts_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                contact_id: string;
+                /** @description A unique integer value identifying this lead. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     crm_leads_convert_create: {
         parameters: {
             query?: never;
@@ -21019,6 +21640,25 @@ export interface operations {
             };
         };
     };
+    crm_leads_bin_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
+                };
+            };
+        };
+    };
     crm_leads_board_retrieve: {
         parameters: {
             query?: never;
@@ -21088,6 +21728,29 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
+                };
+            };
+        };
+    };
+    crm_leads_restore_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -21489,6 +22152,24 @@ export interface operations {
         };
     };
     crm_planner_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    crm_reports_calls_retrieve: {
         parameters: {
             query?: never;
             header?: never;
@@ -27737,6 +28418,677 @@ export interface operations {
         };
     };
     portal_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_breaches_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedBreachList"];
+                };
+            };
+        };
+    };
+    privacy_breaches_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreachRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BreachRequest"];
+                "multipart/form-data": components["schemas"]["BreachRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breach"];
+                };
+            };
+        };
+    };
+    privacy_breaches_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this breach. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breach"];
+                };
+            };
+        };
+    };
+    privacy_breaches_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this breach. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BreachRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BreachRequest"];
+                "multipart/form-data": components["schemas"]["BreachRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breach"];
+                };
+            };
+        };
+    };
+    privacy_breaches_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this breach. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedBreachRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedBreachRequest"];
+                "multipart/form-data": components["schemas"]["PatchedBreachRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Breach"];
+                };
+            };
+        };
+    };
+    privacy_consents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_consents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_notice_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_notices_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNoticeList"];
+                };
+            };
+        };
+    };
+    privacy_notices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoticeRequest"];
+                "multipart/form-data": components["schemas"]["NoticeRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    privacy_notices_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this privacy notice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoticeRequest"];
+                "multipart/form-data": components["schemas"]["NoticeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    privacy_notices_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this privacy notice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedNoticeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedNoticeRequest"];
+                "multipart/form-data": components["schemas"]["PatchedNoticeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    privacy_notices_publish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this privacy notice. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoticeRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoticeRequest"];
+                "multipart/form-data": components["schemas"]["NoticeRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Notice"];
+                };
+            };
+        };
+    };
+    privacy_people_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_requests_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDataRequestList"];
+                };
+            };
+        };
+    };
+    privacy_requests_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestRequest"];
+                "multipart/form-data": components["schemas"]["DataRequestRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestRequest"];
+                "multipart/form-data": components["schemas"]["DataRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDataRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDataRequestRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDataRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestRequest"];
+                "multipart/form-data": components["schemas"]["DataRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_download_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_erase_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestRequest"];
+                "multipart/form-data": components["schemas"]["DataRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_export_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DataRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DataRequestRequest"];
+                "multipart/form-data": components["schemas"]["DataRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_requests_preview_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this data request. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataRequest"];
+                };
+            };
+        };
+    };
+    privacy_retention_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_retention_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_retention_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    privacy_summary_retrieve: {
         parameters: {
             query?: never;
             header?: never;

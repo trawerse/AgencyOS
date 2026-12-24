@@ -4,7 +4,8 @@ what the viewer may see, so a dashboard can never show more than the lists behin
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Min, Q, Sum
+from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
@@ -321,5 +322,11 @@ class DepartmentDashboardView(APIView):
             "sources": [{"name": r["source__name"] or "Unknown", "leads": r["n"], "won": r["w"]}
                         for r in new.values("source__name").annotate(
                 n=Count("pk"), w=Count("pk", filter=Q(status=Lead.Status.WON))).order_by("-n")[:8]],
+            # "Interested in" is typed by hand, so differences in case and spacing are folded together.
+            "services": [{"name": r["label"].strip() or "Not recorded", "leads": r["n"], "won": r["w"],
+                          "conversion_rate": _rate(r["w"], r["n"])}
+                         for r in new.order_by().annotate(service=Lower(Trim("interest"))).values("service").annotate(
+                label=Min("interest"), n=Count("pk"), w=Count("pk", filter=Q(status=Lead.Status.WON)))
+                         .order_by("-n", "service")[:8]],
         }
         return Response(out)

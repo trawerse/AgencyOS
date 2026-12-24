@@ -23,6 +23,7 @@ import { ConfirmDialog, EmptyState, Prop, Skeleton } from "@/components/ui/misc"
 import { Attachments } from "@/features/records/attachments";
 import { FollowUp, LeadStatusBadge, Money, PriorityBadge } from "@/features/crm/bits";
 import { AssignDialog, CompleteActivityDialog, LogActivityDialog, LostDialog, ScheduleDialog } from "@/features/crm/lead-actions";
+import { LeadContacts } from "@/features/crm/lead-contacts";
 import { AdmitDialog } from "@/features/academy/dialogs";
 import { StudentDialog } from "@/features/admissions/dialogs";
 import { CandidateDialog } from "@/features/recruitment/dialogs";
@@ -42,7 +43,7 @@ function LeadDetail() {
   const meta = useCrmMeta();
   const lead = useQuery({ queryKey: ["lead", lid], queryFn: () => api.get<Lead>(`/crm/leads/${lid}`) });
   const timeline = useQuery({ queryKey: ["lead-timeline", lid], queryFn: () => api.get<TimelineItem[]>(`/crm/leads/${lid}/timeline`), enabled: !!lead.data });
-  const [logging, setLogging] = useState<null | "CALL" | "WHATSAPP" | "NOTE" | "MEETING">(null);
+  const [logging, setLogging] = useState<null | "CALL" | "WHATSAPP" | "NOTE" | "MEETING" | "VISIT">(null);
   const [scheduling, setScheduling] = useState(false);
   const [assign, setAssign] = useState<null | "assign" | "transfer">(null);
   const [lostStage, setLostStage] = useState<Stage | null>(null);
@@ -94,6 +95,7 @@ function LeadDetail() {
                 <MenuContent>
                   {can.edit && <MenuItem onSelect={() => setLogging("WHATSAPP")}><WhatsappLogoIcon /> Log WhatsApp</MenuItem>}
                   {can.edit && <MenuItem onSelect={() => setLogging("MEETING")}><CalendarIcon /> Log meeting</MenuItem>}
+                  {can.edit && <MenuItem onSelect={() => setLogging("VISIT")}><MapPinIcon /> Log visit</MenuItem>}
                   {can.edit && <MenuItem onSelect={() => setLogging("NOTE")}><ChatCircleTextIcon /> Add note</MenuItem>}
                   {canAdmit && <MenuItem onSelect={() => setAdmitting(true)}><GraduationCapIcon /> Admit to academy…</MenuItem>}
                   {canCandidate && <MenuItem onSelect={() => setRegistering("candidate")}><IdentificationBadgeIcon /> Register as candidate…</MenuItem>}
@@ -154,6 +156,7 @@ function LeadDetail() {
           {l.account && <Prop icon={<BuildingsIcon />} label="Customer"><Link href={`/clients/${l.account.id}`} className="underline decoration-[var(--border-strong)] underline-offset-2">{l.account.name}</Link></Prop>}
           <Prop icon={<CalendarIcon />} label="Created">{fmtDate(l.created_at, "d MMM yyyy, h:mm a")}{l.created_by && <span className="ml-1 text-muted">by {l.created_by.full_name}</span>}</Prop>
           {l.notes && <Callout className="mt-4" icon={<ChatCircleTextIcon />}><p className="whitespace-pre-wrap">{l.notes}</p></Callout>}
+          <LeadContacts leadId={l.id} canEdit={can.edit} />
           <div className="mt-8"><Attachments entity="crm.lead" objectId={l.id} canUpload={can.edit} /></div>
           <LeadQuotations lead={l} />
         </div>
@@ -187,7 +190,7 @@ function LeadDetail() {
       {registering === "candidate" && <CandidateDialog open onOpenChange={() => setRegistering(null)} lead={{ id: l.id, name: l.name }} departmentId={l.department?.id} />}
       {registering === "student" && <StudentDialog open onOpenChange={() => setRegistering(null)} lead={{ id: l.id, name: l.name }} departmentId={l.department?.id} />}
       <CompleteActivityDialog activity={completing} open={!!completing} onOpenChange={(o) => !o && setCompleting(null)} />
-      <ConfirmDialog open={deleting} onOpenChange={setDeleting} title={`Delete ${l.code}?`} description="The lead is archived; its history stays in the audit log." confirmLabel="Delete" danger loading={del.isPending} onConfirm={() => del.mutate()} />
+      <ConfirmDialog open={deleting} onOpenChange={setDeleting} title={`Delete ${l.code}?`} description="It moves to the lead bin, where it can be restored. Its planned follow-ups are cancelled." confirmLabel="Delete" danger reversible loading={del.isPending} onConfirm={() => del.mutate()} />
     </div>
   );
 }

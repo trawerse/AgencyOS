@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Progress, StatCard } from "@/components/ui/card";
 import { EmptyState, FilterSelect, PageHeader, Skeleton, Tabs, ViewBar } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { CallReport } from "@/features/crm/call-report";
 import { CompleteActivityDialog, ScheduleDialog } from "@/features/crm/lead-actions";
 
 interface Planner { date: string; overdue: Activity[]; today: Activity[]; unscheduled: Activity[]; done: Activity[]; counts: Record<string, number> }
@@ -37,9 +38,9 @@ function FollowUps() {
     <div>
       <PageHeader icon={<ListChecksIcon />} title="Follow-ups" description="Your calls, meetings and tasks for the day. Every open lead should always have a next step."
         actions={<Button variant="primary" size="sm" onClick={() => setScheduling(true)}><PlusIcon /> New task</Button>}>
-        {team && <Tabs value={tab} onValueChange={setTab} items={[{ value: "day", label: "My day" }, { value: "team", label: "Completion" }]} />}
+        {team && <Tabs value={tab} onValueChange={setTab} items={[{ value: "day", label: "My day" }, { value: "team", label: "Completion" }, { value: "calls", label: "Calls" }]} />}
       </PageHeader>
-      {tab === "day" || !team ? <MyDay /> : <Completion />}
+      {tab === "day" || !team ? <MyDay /> : tab === "calls" ? <CallReport /> : <Completion />}
       <ScheduleDialog open={scheduling} onOpenChange={setScheduling} />
     </div>
   );

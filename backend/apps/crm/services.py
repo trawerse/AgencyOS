@@ -465,6 +465,7 @@ def merge(primary: Lead, other: Lead, by) -> Lead:
     other.activities.filter(is_next_step=True, status=Activity.Status.PLANNED).update(status=Activity.Status.CANCELLED)
     other.activities.update(lead=primary)
     other.assignments.update(lead=primary)
+    other.extra_contacts.update(lead=primary)
     from apps.core.models import Attachment
     from django.contrib.contenttypes.models import ContentType
 
@@ -477,6 +478,78 @@ def merge(primary: Lead, other: Lead, by) -> Lead:
     other.soft_delete(by)
     log_activity(by, "lead.merged", primary, label=f"{primary.code} {primary.name}", merged=other.code)
     return primary
+
+
+# ------------------------------------------------------------------ bin
+@transaction.atomic
+def delete_lead(lead: Lead, by) -> None:
+    lead.activities.filter(status=Activity.Status.PLANNED).update(status=Activity.Status.CANCELLED)
+    lead.soft_delete(by)
+    log_activity(by, "lead.deleted", lead, label=f"{lead.code} {lead.name}")
+
+
+def deleted_leads(user):
+    """Deleted leads this person may restore: those their delete permission covers. Leads folded into another by a
+    merge, and people erased under the privacy law, are gone for good and never listed."""
+    acc = access_for(user)
+    qs = Lead.all_objects.filter(deleted_at__isnull=False, merged_into__isnull=True) \
+        .exclude(contact__anonymised_at__isnull=False)
+    if not acc.has("leads.delete"):
+        return qs.none()
+    q = acc.q_for(Lead, "delete")
+    # Not acc.filter(): that looks through the default manager, which hides deleted rows.
+    return qs if q is None else qs.filter(pk__in=Lead.all_objects.filter(q).values("pk"))
+
+
+class DuplicateLead(ValidationError):
+    """An open lead for the same person already exists."""
+
+
+def _stage_after_restore(lead: Lead) -> PipelineStage:
+    """The lead's own stage, unless it was archived or changed kind while the lead was in the bin."""
+    kind = K.WON if lead.status == S.WON else K.LOST if lead.status == S.LOST else K.OPEN
+    if lead.stage.kind == kind and not lead.stage.is_archived:
+        return lead.stage
+    stage = lead.pipeline.first_stage() if kind == K.OPEN else lead.pipeline.terminal(kind)
+    if stage is None:
+        raise ValidationError("Its pipeline has no stage left to restore it to.")
+    return stage
+
+
+@transaction.atomic
+def restore_lead(lead: Lead, by, *, allow_duplicate: bool = False) -> Lead:
+    """Bring a deleted lead back to the stage it was in, with a next step if it is still open."""
+    # Locked and re-read: someone else may be restoring, merging or erasing the same lead.
+    lead = Lead.all_objects.select_for_update(of=("self",)).select_related("stage", "pipeline", "contact").get(pk=lead.pk)
+    if lead.deleted_at is None or lead.merged_into_id or (lead.contact and lead.contact.anonymised_at):
+        raise ValidationError("This lead can't be restored any more.")
+    if not lead.pipeline.is_active:
+        raise ValidationError(f"Its pipeline, {lead.pipeline.name}, is archived.")
+    reopening = lead.status in Lead.OPEN_STATUSES
+    if reopening and not allow_duplicate:
+        same = Q()
+        if lead.phone_normalized:
+            same |= Q(phone_normalized=lead.phone_normalized)
+        if lead.email_normalized:
+            same |= Q(email_normalized=lead.email_normalized)
+        if same and Lead.objects.filter(same, department_id=lead.department_id,
+                                        status__in=Lead.OPEN_STATUSES).exists():
+            raise DuplicateLead("An open lead with this phone or email already exists in this department.")
+    now, stage, previous = timezone.now(), _stage_after_restore(lead), lead.stage
+    if stage.pk != previous.pk:
+        _close_stage(lead, now)
+        LeadStageHistory.objects.create(lead=lead, pipeline=lead.pipeline, from_stage=previous, to_stage=stage,
+                                        changed_by=by, entered_at=now)
+        lead.stage, lead.stage_entered_at = stage, now
+    lead.deleted_at = lead.deleted_by = None
+    lead.updated_by = by
+    if reopening and (not lead.next_follow_up_at or lead.next_follow_up_at < now):
+        lead.next_follow_up_at = now + timedelta(days=1)
+        lead.next_action = lead.next_action or "Follow up after restoring"
+    lead.save()
+    sync_next_step(lead, by)
+    log_activity(by, "lead.restored", lead, label=f"{lead.code} {lead.name}")
+    return lead
 
 
 # ------------------------------------------------------------------ registering a person in a division

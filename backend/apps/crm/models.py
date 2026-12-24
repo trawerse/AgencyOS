@@ -316,6 +316,24 @@ class Lead(OrgOwnedModel, SoftDeleteModel):
         return self.status in self.OPEN_STATUSES and self.deleted_at is None
 
 
+class LeadContact(TimeStampedModel):
+    """Another person to reach about a lead (a parent, a colleague, the accounts desk). Access follows the lead."""
+
+    lead = models.ForeignKey(Lead, on_delete=models.CASCADE, related_name="extra_contacts")
+    name = models.CharField(max_length=160)
+    phone = models.CharField(max_length=32, blank=True)
+    email = models.EmailField(blank=True)
+    note = models.CharField(max_length=200, blank=True, help_text="Who they are, e.g. father, purchase manager")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+")
+
+    class Meta:
+        ordering = ["name", "pk"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class LeadAssignment(models.Model):
     class Method(models.TextChoices):
         MANUAL = "MANUAL", "Manual"
@@ -371,6 +389,7 @@ class Activity(OrgOwnedModel):
         FOLLOW_UP = "FOLLOW_UP", "Follow-up"
         CALL = "CALL", "Call"
         MEETING = "MEETING", "Meeting"
+        VISIT = "VISIT", "Visit"
         EMAIL = "EMAIL", "Email"
         WHATSAPP = "WHATSAPP", "WhatsApp"
         SMS = "SMS", "SMS"
@@ -392,7 +411,7 @@ class Activity(OrgOwnedModel):
         INTERESTED = "INTERESTED", "Interested"
         NOT_INTERESTED = "NOT_INTERESTED", "Not interested"
 
-    CONTACT_KINDS = (Kind.CALL, Kind.MEETING, Kind.EMAIL, Kind.WHATSAPP, Kind.SMS, Kind.FOLLOW_UP)
+    CONTACT_KINDS = (Kind.CALL, Kind.MEETING, Kind.VISIT, Kind.EMAIL, Kind.WHATSAPP, Kind.SMS, Kind.FOLLOW_UP)
 
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.FOLLOW_UP, db_index=True)
     subject = models.CharField(max_length=200)

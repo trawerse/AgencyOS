@@ -212,6 +212,7 @@ api = [
     path("crm/meta", crm.CrmMetaView.as_view()),
     path("crm/planner", crm.PlannerView.as_view()),
     path("crm/reports/follow-ups", crm.FollowUpReportView.as_view()),
+    path("crm/reports/calls", crm.CallReportView.as_view()),
     path("academy/admissions", academy.AdmissionView.as_view()),
     path("academy/certificates/<int:pk>/pdf", academy.CertificatePdfView.as_view()),
     path("public/certificates/<str:code>", academy.CertificateVerifyView.as_view()),

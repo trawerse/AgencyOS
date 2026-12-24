@@ -144,7 +144,7 @@ export function Segmented<T extends string>({
 
 /** Confirmation dialog with an optional required note (used for rejections / change requests). */
 export function ConfirmDialog({
-  open, onOpenChange, title, description, confirmLabel = "Confirm", danger, noteLabel, noteRequired, onConfirm, loading,
+  open, onOpenChange, title, description, confirmLabel = "Confirm", danger, noteLabel, noteRequired, reversible, onConfirm, loading,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -154,6 +154,8 @@ export function ConfirmDialog({
   danger?: boolean;
   noteLabel?: string;
   noteRequired?: boolean;
+  /** Leaves out the "can't be undone" line. */
+  reversible?: boolean;
   loading?: boolean;
   onConfirm: (note: string) => void;
 }) {
@@ -184,7 +186,7 @@ export function ConfirmDialog({
         <Field label={noteLabel} required={noteRequired}>
           <Textarea autoFocus value={note} onChange={(e) => setNote(e.target.value)} rows={4} />
         </Field>
-      ) : (
+      ) : reversible ? null : (
         <p className="text-[14px] text-muted">This action can&apos;t be undone.</p>
       )}
     </Dialog>

@@ -102,6 +102,11 @@ models, endpoints and screens that satisfy it, and its status.
 | 5.1.10 | Follow-up scheduling and lead history | 1 | `crm.Activity` (scheduled), `LeadStageHistory`, `core.ActivityLog` | `crm/activities`, `crm/leads/{id}/timeline` | lead page, `/follow-ups` | ✅ |
 | 5.1.11 | Lost reason tracking (controlled list) and conversion | 1 | `crm.LostReason`, `Lead.converted_at`, `won_from` | `crm/leads/{id}/convert`, `crm/lost-reasons` | lost dialog, `/settings/sales` | ✅ |
 | 5.1.12 | Mandatory fields: ID, name, phone, email, source, department, sub-unit, assignee, status, priority, created, last contact, next follow-up, expected revenue, notes, lost reason | 1 | `crm.Lead` | — | — | ✅ |
+| 5.1.13 | Lead bin: see and restore deleted leads | 6 | `Lead.deleted_at` | `crm/leads/bin`, `crm/leads/restore` | `/leads/bin` | ✅ merged and erased people are never listed |
+| 5.1.14 | Bulk change of stage, source and interest | 6 | — | `crm/leads/bulk` | `/leads` | ✅ |
+| 5.1.15 | Filter builder (22 fields, combined conditions, saved in views) | 6 | `crm/filters.py` | `crm/leads?conditions=` | `/leads` Filters | ✅ |
+| 5.1.16 | Extra contacts on a lead; visits | 6 | `crm.LeadContact`, `Activity.kind=VISIT` | `crm/leads/{id}/contacts` | lead page | ✅ |
+| 5.1.17 | Call report; leads by service; top performers | 6 | `crm.Activity`, `Lead.interest` | `crm/reports/calls`, `dashboards/department` | `/follow-ups` Calls tab, department dashboard | ✅ from calls people log; automatic call tracking is 11.12 |
 
 ### Module 2 — Sales and pipelines
 

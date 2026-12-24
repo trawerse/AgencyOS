@@ -1,6 +1,6 @@
 import csv
 import io
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.db import transaction
 from django.db.models import Count, F, Prefetch, Q, Sum
@@ -25,11 +25,12 @@ from apps.rbac.drf import check_version, read_any_write, requires
 from apps.rbac.engine import access_for
 from apps.rbac.registry import ALL, BUSINESS_UNIT, DEPARTMENT
 
-from . import imports, normalize, services
+from . import filters, imports, normalize, services
 from .models import (Activity, Contact, ContactRelationship, ImportJob, Lead, LeadSource, LostReason, Pipeline, PipelineStage, Tag)
-from .serializers import (ActivitySerializer, AssignmentSerializer, ContactSerializer, ImportJobSerializer,
-                          LeadListSerializer, LeadSerializer, LeadSourceSerializer, LostReasonSerializer,
-                          PipelineSerializer, StageHistorySerializer, StageSerializer, TagSerializer)
+from .serializers import (ActivitySerializer, AssignmentSerializer, ContactSerializer, DeletedLeadSerializer,
+                          ImportJobSerializer, LeadContactSerializer, LeadListSerializer, LeadSerializer,
+                          LeadSourceSerializer, LogSerializer, LostReasonSerializer, PipelineSerializer,
+                          StageHistorySerializer, StageSerializer, TagSerializer)
 from .templates import TEMPLATES, create_pipeline
 
 CRM = feature_required("crm", "central-sales")
@@ -40,6 +41,23 @@ def _int(v):
         return int(v)
     except (TypeError, ValueError):
         return None
+
+
+def _ids(request) -> list[int]:
+    """Up to 500 record ids from the request's ``ids`` list; anything else in it is ignored."""
+    raw = request.data.get("ids")
+    ids = [i for i in (_int(x) for x in raw) if i and 0 < i < 2 ** 63][:500] if isinstance(raw, list) else []
+    if not ids:
+        raise ValidationError({"ids": "Select at least one lead."})
+    return ids
+
+
+def _reason(exc) -> str:
+    """A validation error as one plain sentence, for the list of skipped leads."""
+    d = getattr(exc, "detail", exc)
+    while isinstance(d, (list, dict)) and d:
+        d = d[0] if isinstance(d, list) else next(iter(d.values()))
+    return str(d)
 
 
 def _day_bounds(day):
@@ -87,13 +105,14 @@ class CrmMetaView(APIView):
             "priorities": [{"value": v, "label": l} for v, l in Lead.Priority.choices],
             "activity_kinds": [{"value": v, "label": l} for v, l in Activity.Kind.choices],
             "outcomes": [{"value": v, "label": l} for v, l in Activity.Outcome.choices],
+            "filters": filters.catalogue(acc),
             "requirable_fields": [{"value": k, "label": v} for k, v in services.REQUIRABLE.items()],
             "templates": [{"key": t.key, "name": t.name, "stages": list(t.stages) + ["Lost"], "won_from": t.won_from}
                           for t in TEMPLATES],
             "can": {"create": acc.has("leads.create"), "import": acc.has("leads.import"),
                     "export": acc.has("leads.export"), "assign": acc.has("leads.assign"),
                     "transfer": acc.has("leads.transfer"), "see_revenue": acc.can_view_field("leads.expected_revenue"),
-                    "manage_settings": acc.has("settings.edit")},
+                    "manage_settings": acc.has("settings.edit"), "delete": acc.has("leads.delete")},
         })
 
 
@@ -285,6 +304,9 @@ LEAD_ORDER = {"created": "created_at", "-created": "-created_at", "follow_up": "
               "priority": "-priority_rank", "stage": "stage__position"}
 
 
+MAX_LEAD_CONTACTS = 20
+
+
 class LeadViewSet(viewsets.ModelViewSet):
     permission_classes = [CRM, requires("leads.view")]
     parser_classes = [JSONParser]
@@ -337,6 +359,8 @@ class LeadViewSet(viewsets.ModelViewSet):
             qs = qs.filter(created_at__date__gte=p["created_after"])
         if p.get("created_before"):
             qs = qs.filter(created_at__date__lte=p["created_before"])
+        if p.get("conditions"):
+            qs = filters.apply(qs, p["conditions"], acc)
         if q := (p.get("q") or p.get("search") or "").strip():
             pn = normalize.phone(q)
             match = Q(name__icontains=q) | Q(code__iexact=q) | Q(email__icontains=q) | Q(company__icontains=q)
@@ -427,9 +451,7 @@ class LeadViewSet(viewsets.ModelViewSet):
 
     def perform_destroy(self, lead):
         self._need(lead, "delete")
-        lead.activities.filter(status=Activity.Status.PLANNED).update(status=Activity.Status.CANCELLED)
-        lead.soft_delete(self.request.user)
-        log_activity(self.request.user, "lead.deleted", lead, label=f"{lead.code} {lead.name}")
+        services.delete_lead(lead, self.request.user)
 
     def _detail(self, lead, code=200):
         lead = self._base().get(pk=lead.pk)
@@ -510,6 +532,7 @@ class LeadViewSet(viewsets.ModelViewSet):
         raise PermissionDenied("You can't transfer this lead.")
 
     @action(detail=True, methods=["post"])
+    @transaction.atomic  # a rejected rating or follow-up date must not leave the activity behind
     def log(self, request, pk=None):
         """Record a call, meeting, email, WhatsApp, SMS, note or feedback that already happened."""
         lead = self.get_object()
@@ -521,10 +544,11 @@ class LeadViewSet(viewsets.ModelViewSet):
         outcome = request.data.get("outcome", "")
         if outcome and outcome not in Activity.Outcome.values:
             raise ValidationError({"outcome": "Unknown outcome."})
-        act = services.log_interaction(
-            request.user, lead, kind=kind, subject=(request.data.get("subject") or "").strip()[:200],
-            body=request.data.get("body", ""), outcome=outcome, direction=request.data.get("direction", ""),
-            duration_minutes=_int(request.data.get("duration_minutes")), location=request.data.get("location", ""))
+        details = LogSerializer(data={**{k: request.data.get(k) or "" for k in ("subject", "body", "direction", "location")},
+                                      "duration_minutes": _int(request.data.get("duration_minutes"))})
+        details.is_valid(raise_exception=True)
+        v = details.validated_data
+        act = services.log_interaction(request.user, lead, kind=kind, outcome=outcome, **{**v, "subject": v["subject"][:200]})
         if kind == Activity.Kind.FEEDBACK and request.data.get("rating"):
             r = _int(request.data["rating"])
             if r is None or not 1 <= r <= 5:
@@ -577,6 +601,56 @@ class LeadViewSet(viewsets.ModelViewSet):
         items.sort(key=lambda i: str(i["at"]), reverse=True)
         return Response(items)
 
+    @action(detail=True, methods=["get", "post"])
+    def contacts(self, request, pk=None):
+        """Other people to reach about this lead."""
+        lead = self.get_object()
+        if request.method == "GET":
+            return Response(LeadContactSerializer(lead.extra_contacts.all(), many=True).data)
+        self._need(lead, "edit")
+        if lead.extra_contacts.count() >= MAX_LEAD_CONTACTS:
+            raise ValidationError(f"A lead can have up to {MAX_LEAD_CONTACTS} other contacts.")
+        ser = LeadContactSerializer(data=request.data)
+        ser.is_valid(raise_exception=True)
+        c = ser.save(lead=lead, created_by=request.user)
+        log_activity(request.user, "lead.contact_added", lead, label=f"{lead.code} {lead.name}", contact=c.pk)
+        return Response(LeadContactSerializer(c).data, status=201)
+
+    @action(detail=True, methods=["delete"], url_path=r"contacts/(?P<contact_id>\d+)")
+    def remove_contact(self, request, pk=None, contact_id=None):
+        lead = self.get_object()
+        self._need(lead, "edit")
+        c = lead.extra_contacts.filter(pk=contact_id).first()
+        if c is None:
+            raise NotFound()
+        log_activity(request.user, "lead.contact_removed", lead, label=f"{lead.code} {lead.name}", contact=c.pk)
+        c.delete()
+        return Response(status=204)
+
+    # -------------------------------------------------- bin
+    @action(detail=False, methods=["get"])
+    def bin(self, request):
+        qs = services.deleted_leads(request.user).select_related(
+            "owner", "stage", "source", "department", "business_unit", "deleted_by").prefetch_related("tags")
+        if q := (request.query_params.get("q") or "").strip():
+            qs = qs.filter(Q(name__icontains=q) | Q(code__iexact=q) | Q(email__icontains=q) | Q(phone__icontains=q))
+        page = self.paginate_queryset(qs.order_by("-deleted_at", "-id"))
+        return self.get_paginated_response(DeletedLeadSerializer(page, many=True, context={"request": request}).data)
+
+    @action(detail=False, methods=["post"])
+    def restore(self, request):
+        ids = _ids(request)
+        again = request.data.get("allow_duplicate") is True
+        done, skipped = 0, []
+        for lead in services.deleted_leads(request.user).filter(pk__in=ids).order_by("pk"):
+            try:
+                services.restore_lead(lead, request.user, allow_duplicate=again)
+                done += 1
+            except ValidationError as exc:
+                skipped.append({"id": lead.pk, "code": lead.code, "reason": _reason(exc),
+                                "duplicate": isinstance(exc, services.DuplicateLead)})
+        return Response({"done": done, "skipped": skipped})
+
     @action(detail=False, methods=["get"])
     def duplicates(self, request):
         return Response(services.duplicates(request.user, phone=request.query_params.get("phone", ""),
@@ -620,10 +694,8 @@ class LeadViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["post"])
     def bulk(self, request):
-        ids = [i for i in (_int(x) for x in request.data.get("ids") or []) if i][:500]
+        ids = _ids(request)
         op = request.data.get("action")
-        if not ids:
-            raise ValidationError({"ids": "Select at least one lead."})
         leads = list(self.get_queryset().filter(pk__in=ids))
         acc = access_for(request.user)
         done, skipped = 0, []
@@ -644,7 +716,7 @@ class LeadViewSet(viewsets.ModelViewSet):
                             services.assign(lead, to, request.user, reason=reason)
                         done += 1
                     except ValidationError as exc:
-                        skip(lead, str(exc.detail))
+                        skip(lead, _reason(exc))
             elif op == "distribute":
                 from apps.marketing.distribution import distribute
 
@@ -670,8 +742,31 @@ class LeadViewSet(viewsets.ModelViewSet):
                         continue
                     Lead.objects.filter(pk=lead.pk).update(priority=pr, updated_by=request.user)
                     done += 1
+            elif op in ("source", "interest"):
+                if op == "source":
+                    value = LeadSource.objects.filter(pk=_int(request.data.get("source_id")), is_active=True).first()
+                    if value is None:
+                        raise ValidationError({"source_id": "Choose a lead source."})
+                else:
+                    value = str(request.data.get("interest") or "").strip()
+                    if not value or len(value) > 200 or "\0" in value:
+                        raise ValidationError({"interest": "Enter what the leads are interested in (200 characters "
+                                                           "at most)."})
+                for lead in leads:
+                    if not acc.can("edit", lead):
+                        skip(lead, "No permission to edit")
+                        continue
+                    before = snapshot(lead)
+                    setattr(lead, op, value)
+                    lead.updated_by = request.user
+                    lead.save(update_fields=[op, "updated_by", "updated_at"])
+                    log_activity(request.user, "lead.updated", lead, label=f"{lead.code} {lead.name}",
+                                 changes=diff_instance(before, lead))
+                    done += 1
             elif op == "move":
                 stage = PipelineStage.objects.filter(pk=_int(request.data.get("stage_id"))).first()
+                if stage is None:
+                    raise ValidationError({"stage_id": "Choose a stage."})
                 reason = LostReason.objects.filter(pk=_int(request.data.get("lost_reason_id"))).first()
                 for lead in leads:
                     if not acc.can("edit", lead):
@@ -682,13 +777,13 @@ class LeadViewSet(viewsets.ModelViewSet):
                             services.move_stage(lead, stage, request.user, lost_reason=reason)
                         done += 1
                     except (ValidationError, AttributeError) as exc:
-                        skip(lead, str(getattr(exc, "detail", exc)))
+                        skip(lead, _reason(exc))
             elif op == "delete":
                 for lead in leads:
                     if not (acc.has("leads.delete") and acc.can("delete", lead)):
                         skip(lead, "No permission to delete")
                         continue
-                    lead.soft_delete(request.user)
+                    services.delete_lead(lead, request.user)
                     done += 1
             else:
                 raise ValidationError({"action": "Unknown bulk action."})
@@ -1042,6 +1137,59 @@ class FollowUpReportView(APIView):
         done = sum(r["completed"] for r in people)
         return Response({"start": start, "end": end, "due": due, "completed": done,
                          "completion": round(done * 100 / due, 1) if due else None, "people": people})
+
+
+class CallReportView(APIView):
+    """Calls logged in a period: how many connected, for how long, and split by result, source, stage and person."""
+
+    permission_classes = [CRM, requires("activities.view")]
+    MISSED = (Activity.Outcome.NO_ANSWER, Activity.Outcome.BUSY, Activity.Outcome.WRONG_NUMBER)
+
+    def get(self, request):
+        p = request.query_params
+        today = timezone.localdate()
+        try:
+            start = date.fromisoformat(p.get("start") or (today - timedelta(days=29)).isoformat())
+            end = date.fromisoformat(p.get("end") or today.isoformat())
+        except ValueError:
+            raise ValidationError("Dates must be YYYY-MM-DD.")
+        if end < start:
+            raise ValidationError({"end": "The end date is before the start date."})
+        if start.year < 2000 or end.year > 2100:
+            raise ValidationError("Choose dates between 2000 and 2100.")
+        # Personal tasks are private to their owner, so they are nobody's call statistics.
+        qs = access_for(request.user).filter(Activity.objects.filter(is_personal=False), "view").filter(
+            status=Activity.Status.DONE, completed_at__gte=_day_bounds(start)[0], completed_at__lt=_day_bounds(end)[1])
+        if d := _int(p.get("department")):
+            qs = qs.filter(department_id=d)
+        calls = qs.filter(kind=Activity.Kind.CALL).order_by()
+        missed = Q(outcome__in=self.MISSED)
+        # Calls logged without a direction are outgoing: staff log the calls they make.
+        incoming = Q(direction="IN")
+        totals = calls.aggregate(
+            calls=Count("pk"), connected=Count("pk", filter=~missed), leads=Count("lead", distinct=True),
+            minutes=Sum("duration_minutes"),
+            outgoing_connected=Count("pk", filter=~incoming & ~missed), outgoing_missed=Count("pk", filter=~incoming & missed),
+            incoming_connected=Count("pk", filter=incoming & ~missed), incoming_missed=Count("pk", filter=incoming & missed))
+        totals["minutes"] = totals["minutes"] or 0
+        totals["whatsapp"] = qs.filter(kind=Activity.Kind.WHATSAPP).count()
+        labels = dict(Activity.Outcome.choices)
+
+        def split(field, name=lambda v: v or "Unknown"):
+            return [{"name": name(r[field]), "calls": r["n"], "connected": r["c"]} for r in
+                    calls.values(field).annotate(n=Count("pk"), c=Count("pk", filter=~missed)).order_by("-n", field)]
+
+        people = calls.values("owner_id", "owner__first_name", "owner__last_name").annotate(
+            n=Count("pk"), c=Count("pk", filter=~missed), leads=Count("lead", distinct=True),
+            minutes=Sum("duration_minutes")).order_by("-n", "owner_id")
+        return Response({
+            "start": start.isoformat(), "end": end.isoformat(), "totals": totals,
+            "by_outcome": split("outcome", lambda v: labels.get(v, "Not recorded")),
+            "by_source": split("lead__source__name"), "by_stage": split("lead__stage__name"),
+            "people": [{"owner_id": r["owner_id"],
+                        "name": f"{r['owner__first_name'] or ''} {r['owner__last_name'] or ''}".strip(),
+                        "calls": r["n"], "connected": r["c"], "leads": r["leads"], "minutes": r["minutes"] or 0}
+                       for r in people]})
 
 
 # ------------------------------------------------------------------ imports
