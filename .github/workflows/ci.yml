@@ -43,7 +43,7 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - name: Install dependencies
-        run: pip install -r requirements.txt ruff==0.17.6 pip-audit==2.10.1
+        run: pip install -r requirements.txt ruff==0.17.6 pip-audit==2.10.1 tblib==3.2.2
       - name: Lint (ruff)
         run: ruff check .
       - name: Django system checks
@@ -51,6 +51,7 @@ jobs:
       - name: No missing migrations
         run: python manage.py makemigrations --check --dry-run
       - name: Tests
+        # tblib lets the parallel runner report a failing test by name instead of crashing on its traceback.
         run: python manage.py test --parallel auto --noinput
       - name: Production settings check
         env:
@@ -60,7 +61,9 @@ jobs:
           FIELD_ENCRYPTION_KEY: Y2ktb25seS1ub3QtYS1yZWFsLWtleS0wMTIzNDU2Nzg=
         run: python manage.py check --deploy --fail-level ERROR
       - name: Dependency vulnerabilities
-        run: pip-audit -r requirements.txt
+        # CVE-2026-137940 (pillow, via reportlab): a crash in ImageMath integer division, which neither this app nor
+        # its dependencies call. No fixed release exists yet; remove the exception once pillow ships one.
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   frontend:
     name: Frontend (types, lint, build, audit)

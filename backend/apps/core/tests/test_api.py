@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.utils import timezone
@@ -251,7 +252,9 @@ class AttendanceLeaveTests(Base):
         lid = r.data["id"]
         self.assertEqual(self.as_(self.mgr2).post(f"/api/leave/{lid}/approve").status_code, 404)
         self.assertEqual(self.as_(self.hr).post(f"/api/leave/{lid}/approve").status_code, 200)
-        bal = {b["type"]: b for b in self.as_(self.emp).get("/api/leave/balance").data}
+        # The balance is for the current year, and in late December this leave falls in the next one.
+        with patch("django.utils.timezone.localdate", return_value=start):
+            bal = {b["type"]: b for b in self.as_(self.emp).get("/api/leave/balance").data}
         self.assertEqual(bal["CASUAL"]["used"], 5.0)
 
     def test_leave_overlap_and_balance_limit(self):
