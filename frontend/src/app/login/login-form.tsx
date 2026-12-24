@@ -106,7 +106,7 @@ export function LoginForm() {
       <div className="flex flex-col items-center text-center">
         <Logo className="size-12 rounded-[10px] [&_svg]:size-7" />
         <h1 className="mt-5 text-[22px] leading-tight font-semibold">Log in to Trawerse ERP</h1>
-        <p className="mt-1 text-[14px] text-muted">Every division, team and record in one place.</p>
+        <p className="mt-1 text-[14px] text-muted">Every divisionLLLLLLLLLL, team and record in one place.</p>
       </div>
 
       <form className="mt-8 flex flex-col gap-3" onSubmit={(ev) => { ev.preventDefault(); if (canSubmit) signIn(email.trim(), password); }}>
