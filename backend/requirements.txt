@@ -2,25 +2,25 @@ Django==6.1.4
 djangorestframework==3.18.3
 django-filter==26.2
 django-cors-headers==4.9.0
-psycopg[binary]==3.3.9
-dj-database-url==3.1.2
+psycopg[binary]==3.3.10
+dj-database-url==3.2.0
 python-dotenv==1.2.4
 whitenoise==6.12.0
 gunicorn==27.0.1
 # Background jobs and cache
-celery[redis]==5.5.3
+celery[redis]==5.7.0
 redis==5.2.1
 # API schema
-drf-spectacular==0.28.0
+drf-spectacular==0.30.0
 # Auth and security
 djangorestframework-simplejwt==5.5.1
 argon2-cffi==25.1.0
-pyotp==2.9.0
-qrcode==8.2
+pyotp==2.12.5
+qrcode==8.3.1
 cryptography==51.0.1
 # Object storage
 django-storages[s3]==1.14.6
-boto3==1.44.19
+boto3==1.45.5
 # Imports and documents
 openpyxl==3.1.5
 reportlab==5.1.3
