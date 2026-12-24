@@ -52,7 +52,7 @@ function MyWork() {
     <div>
       <PageHeader
         icon={<ListChecksIcon />}
-        title="My work"
+        title="My workKKKK"
         description={q.data ? `${open} open task${open === 1 ? "" : "s"} assigned to you` : "Everything assigned to you, across projects"}
       >
         <ViewBar views={<Segmented<View> value={view} onChange={setView} options={[
