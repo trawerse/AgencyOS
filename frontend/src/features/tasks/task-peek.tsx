@@ -313,11 +313,14 @@ function EditableTitle({ value, editable, onSave }: { value: string; editable: b
 }
 
 function AssigneeSelect({ task, onChange }: { task: TaskDetail; onChange: (id: number | null) => void }) {
+  const me = useMe();
   const q = useQuery({
     queryKey: ["project", task.project.id, "people"],
     queryFn: () => api.get<{ manager: UserMini; members: UserMini[] }>(`/projects/${task.project.id}`),
     select: (p) => [p.manager, ...p.members.filter((m) => m.id !== p.manager.id)],
   });
+  // Only people who manage the project get this menu, and they can take the task without being on the project.
+  const people = q.data && !q.data.some((u) => u.id === me.id) ? [...q.data, me] : q.data ?? [];
   return (
     <Menu>
       <MenuTrigger className="-mx-1.5 rounded-md px-1.5 py-1 hover-fill">
@@ -325,7 +328,7 @@ function AssigneeSelect({ task, onChange }: { task: TaskDetail; onChange: (id: n
       </MenuTrigger>
       <MenuContent align="start" className="max-h-72 overflow-y-auto">
         <MenuLabel>Assign to</MenuLabel>
-        {(q.data ?? []).map((u) => (
+        {people.map((u) => (
           <MenuItem key={u.id} onSelect={() => onChange(u.id)}>
             <Avatar user={u} size="xs" /> <span className="flex-1">{u.full_name}</span>
             {task.assignee?.id === u.id && <CheckIcon className="!text-foreground" />}

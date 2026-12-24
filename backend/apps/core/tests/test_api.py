@@ -123,6 +123,15 @@ class ProjectScopeTests(Base):
         r = self.as_(self.mgr2).patch(f"/api/projects/{self.project.pk}", {"name": "Hack"}, format="json")
         self.assertEqual(r.status_code, 404)  # not even visible
 
+    def test_admin_off_the_project_can_take_a_task_and_see_it_in_my_work(self):
+        c = self.as_(self.admin)
+        body = {"project_id": self.project.pk, "title": "Mine", "assignee_id": self.admin.pk}
+        r = c.post("/api/tasks", body, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual([t["id"] for t in c.get("/api/tasks?assignee=me").data["results"]], [r.data["id"]])
+        # Someone who is neither on the project nor able to manage it still can't be given its tasks.
+        self.assertEqual(c.post("/api/tasks", {**body, "assignee_id": self.emp2.pk}, format="json").status_code, 400)
+
     def test_task_codes_increment(self):
         a, b = self.task(), self.task()
         self.assertEqual((a.code, b.code), ("SITE-1", "SITE-2"))

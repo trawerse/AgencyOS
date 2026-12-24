@@ -215,7 +215,9 @@ class TaskWriteSerializer(serializers.ModelSerializer):
         if self.instance and "project" in attrs and attrs["project"].pk != self.instance.project_id:
             raise serializers.ValidationError({"project_id": "Tasks can't be moved between projects."})
         assignee = attrs.get("assignee")
-        if assignee is not None and project is not None and not project.is_participant(assignee):
+        # People on the project, plus anyone who can manage it (an administrator or department head taking a task).
+        if (assignee is not None and project is not None and not project.is_participant(assignee)
+                and not can_manage_project(assignee, project)):
             raise serializers.ValidationError({"assignee_id": f"{assignee.full_name} is not on this project."})
         start = attrs.get("start_date", getattr(self.instance, "start_date", None))
         due = attrs.get("due_date", getattr(self.instance, "due_date", None))

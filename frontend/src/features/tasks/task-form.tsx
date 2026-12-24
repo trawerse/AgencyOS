@@ -20,14 +20,14 @@ export function NewTaskDialog({
   open, onOpenChange, projectId, status = "TODO", assignToMe = false,
 }: {
   open: boolean; onOpenChange: (o: boolean) => void; projectId?: number; status?: TaskStatus;
-  /** Default the assignee to the current user when they are on the project (used by My work, which only lists your tasks). */
+  /** Default the assignee to the current user when they can take tasks on the project (used by My work, which only lists your tasks). */
   assignToMe?: boolean;
 }) {
   const me = useMe();
   const projects = useMyProjects(open && !projectId);
   const invalidate = useInvalidateTasks();
   const { open: openTask } = useTaskPeek();
-  // "auto" = "me if I'm on the selected project, otherwise unassigned" until the user picks someone explicitly.
+  // "auto" = "me if I can take tasks on the selected project, otherwise unassigned" until the user picks someone explicitly.
   const defaultAssignee = assignToMe ? AUTO : "";
   const [form, setForm] = useState({
     project_id: projectId ? String(projectId) : "", title: "", description: "", priority: "MEDIUM" as Priority,
@@ -55,10 +55,12 @@ export function NewTaskDialog({
     enabled: open && !!pid && !!me.features?.["it-projects"] && canAssignOthers,
   });
   const openMilestones = (milestones.data ?? []).filter((m) => m.status !== "COMPLETED" && m.status !== "CANCELLED");
-  const people = project.data ? [project.data.manager, ...project.data.members.filter((m) => m.id !== project.data!.manager.id)] : [];
+  const onProject = project.data ? [project.data.manager, ...project.data.members.filter((m) => m.id !== project.data!.manager.id)] : [];
+  // Someone who manages the project without being on it (an administrator, a department head) can take tasks too.
+  const people = canAssignOthers && !onProject.some((p) => p.id === me.id) ? [...onProject, me] : onProject;
   const allowedStatuses: TaskStatus[] = ["BACKLOG", "TODO", "IN_PROGRESS"];
-  const amOnProject = people.some((p) => p.id === me.id);
-  const assigneeValue = form.assignee_id === AUTO ? (amOnProject && canAssignOthers ? String(me.id) : "") : form.assignee_id;
+  const canTakeIt = people.some((p) => p.id === me.id);
+  const assigneeValue = form.assignee_id === AUTO ? (canTakeIt && canAssignOthers ? String(me.id) : "") : form.assignee_id;
   const noProjects = !projectId && projects.isSuccess && projects.data.length === 0;
 
   const create = useMutation({
