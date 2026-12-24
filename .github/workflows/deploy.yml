@@ -47,7 +47,7 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: tag
         run: |
           echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
@@ -116,7 +116,7 @@ jobs:
       TAG: ${{ inputs.image_tag || needs.publish.outputs.tag }}
       DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: SSH setup
         env:
           KEY: ${{ secrets.DEPLOY_SSH_KEY }}
