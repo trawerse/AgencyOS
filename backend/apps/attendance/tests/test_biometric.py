@@ -9,7 +9,7 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.attendance import biometric
 from apps.attendance.models import AttendancePunch, AttendanceRecord, BiometricDevice, DeviceEnrolment
-from apps.core.models import ActivityLog, FeatureFlag
+from apps.core.models import ActivityLog, FeatureFlag, Notification
 from apps.hr.models import EmployeeProfile, Shift
 from apps.projects.tests.fixtures import ITFixture
 from apps.rbac.models import Role, UserRole
@@ -213,3 +213,81 @@ class SetupApiTests(BiometricFixture):
         self.assertEqual(c.patch("/api/attendance/devices/config", {"min_gap_minutes": 0}, format="json").status_code, 400)
         r = c.patch("/api/attendance/devices/config", {"min_gap_minutes": 5}, format="json").json()
         self.assertEqual((r["min_gap_minutes"], r["server"]["address"]), (5, "localhost"))
+
+
+class NotificationTests(BiometricFixture):
+    def scan(self, pin, when):
+        """Send a scan made at ``when``, with the server's clock at that moment."""
+        with mock.patch("django.utils.timezone.now", return_value=when):
+            self.punch((pin, timezone.localtime(when).strftime("%Y-%m-%d %H:%M:%S")))
+
+    def titles(self, user):
+        return list(Notification.objects.filter(recipient=user, kind="ATTENDANCE").order_by("id")
+                    .values_list("title", flat=True))
+
+    def test_own_check_in_and_out_once_each(self):
+        self.scan("7", at("09:02"))
+        self.scan("7", at("09:02"))  # resent
+        self.scan("7", at("09:03"))  # repeat scan
+        self.scan("7", at("18:31"))
+        self.assertEqual(self.titles(self.dev1), ["Checked in at 9:02 AM", "Checked out at 6:31 PM"])
+        self.assertEqual(self.titles(self.hr), [])
+
+    def test_hr_hears_of_an_unknown_number_once_a_day(self):
+        self.scan("55", at("09:00"))
+        self.scan("55", at("13:00"))
+        self.assertEqual(self.titles(self.hr), ["Unknown number 55 scanned at Front door"])
+        self.assertEqual(self.titles(self.dev1), [])
+        self.scan("55", at("09:00", DAY + timedelta(days=1)))
+        self.assertEqual(len(self.titles(self.hr)), 2)
+
+    def test_late_arriving_scans_are_silent(self):
+        with mock.patch("django.utils.timezone.now", return_value=at("12:00")):
+            self.punch(("7", "2026-06-01 09:00:00"), ("55", "2026-06-01 09:00:00"))
+        self.assertEqual((self.titles(self.dev1), self.titles(self.hr)), ([], []))
+        self.scan("55", at("12:05"))  # the silent one doesn't use up today's alert
+        self.assertEqual(len(self.titles(self.hr)), 1)
+
+    def test_failed_notification_keeps_the_punch(self):
+        with mock.patch.object(biometric, "notify", side_effect=RuntimeError), self.assertLogs(biometric.log, "ERROR"):
+            self.scan("7", at("09:00"))
+        self.assertEqual(self.record().check_in, at("09:00"))
+
+
+class WrongPersonTests(BiometricFixture):
+    def unlink(self, wrong):
+        e = DeviceEnrolment.objects.get(device_user_id="7")
+        r = self.as_(self.hr).delete(f"/api/attendance/enrolments/{e.pk}" + ("?wrong_person=true" if wrong else ""))
+        self.assertEqual(r.status_code, 204)
+
+    def relink(self):
+        r = self.as_(self.hr).post("/api/attendance/enrolments", {"device_user_id": "7", "user_id": self.dev2.pk},
+                                   format="json")
+        self.assertEqual(r.status_code, 201, r.content)
+
+    def test_scans_move_to_the_right_person(self):
+        self.punch(("7", "2026-06-01 09:00:00"), ("7", "2026-06-01 18:30:00"))
+        self.unlink(wrong=True)
+        self.assertFalse(AttendanceRecord.objects.filter(user=self.dev1).exists())
+        self.relink()
+        rec = self.record(user=self.dev2)
+        self.assertEqual((rec.check_in, rec.check_out), (at("09:00"), at("18:30")))
+
+    def test_number_passed_on_keeps_the_past(self):
+        self.punch(("7", "2026-06-01 09:00:00"))
+        self.unlink(wrong=False)
+        self.relink()
+        self.assertEqual(self.record().check_in, at("09:00"))
+        self.assertFalse(AttendanceRecord.objects.filter(user=self.dev2).exists())
+
+    def test_own_scans_app_check_in_and_corrections_stay(self):
+        d2, d3 = DAY + timedelta(days=1), DAY + timedelta(days=2)
+        DeviceEnrolment.objects.create(device_user_id="70", user=self.dev1)
+        AttendanceRecord.objects.create(user=self.dev1, date=d2, check_in=at("09:10", d2))
+        self.punch(("7", "2026-06-01 08:00:00"), ("70", "2026-06-01 09:20:00"), ("70", "2026-06-01 18:00:00"),
+                   ("7", "2026-06-02 19:00:00"), ("7", "2026-06-03 09:00:00"))
+        AttendanceRecord.objects.filter(user=self.dev1, date=d3).update(edited_by=self.hr)
+        self.unlink(wrong=True)
+        self.assertEqual((self.record().check_in, self.record().check_out), (at("09:20"), at("18:00")))
+        self.assertEqual((self.record(d2).check_in, self.record(d2).check_out), (at("09:10", d2), None))
+        self.assertEqual(self.record(d3).check_in, at("09:00", d3))

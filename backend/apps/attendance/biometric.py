@@ -11,10 +11,13 @@ from datetime import UTC, date, datetime, timedelta
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.core.models import FeatureFlag, SystemSetting
+from apps.core.models import FeatureFlag, Notification, SystemSetting
+from apps.core.services import notify
+from apps.rbac.services import company_wide_holders
 
 from .models import AttendancePunch, AttendanceRecord, BiometricDevice, DeviceEnrolment
 from .services import shift_for, workday_start
@@ -29,6 +32,7 @@ USER_ID = re.compile(r"^[A-Za-z0-9_-]{1,24}$")
 MAX_PENDING = 20  # anyone can claim a serial number, so strangers can only fill this many rows
 ONLINE = timedelta(minutes=5)
 CLOCK_TOLERANCE = timedelta(minutes=10)
+RECENT = timedelta(minutes=15)  # scans that arrive later than this (machine was offline, resend) notify nobody
 
 
 # ------------------------------------------------------------------ configuration
@@ -148,7 +152,8 @@ def receive(device: BiometricDevice, body: str, stamp: str = "") -> int:
         scans = [s for s in scans if timezone.localtime(s.at).date() >= device.import_from]
     people = {e.device_user_id: e.user for e in DeviceEnrolment.objects.select_related("user").filter(
         device_user_id__in={s.device_user_id for s in scans})}
-    limit = timezone.now() + CLOCK_TOLERANCE
+    now = timezone.now()
+    limit = now + CLOCK_TOLERANCE
     rows = []
     for s in scans:
         user, day = people.get(s.device_user_id), None
@@ -160,11 +165,73 @@ def receive(device: BiometricDevice, body: str, stamp: str = "") -> int:
             result, day = AttendancePunch.Result.APPLIED, work_date(user, s.at)
         rows.append(AttendancePunch(device=device, device_user_id=s.device_user_id, user=user, punched_at=s.at,
                                     work_date=day, state=s.state, verify_mode=s.verify, result=result))
+    # Worked out before storing: a resent scan, or a number already reported today, must not alert again.
+    fresh = _fresh(device, rows, now)
+    unknown = _unreported(fresh, now)
     AttendancePunch.objects.bulk_create(rows, ignore_conflicts=True, batch_size=500)
     _apply({(r.user_id, r.work_date) for r in rows if r.work_date})
+    _announce(device, fresh, unknown)
     if stamp.isdigit() and len(stamp) <= 20:
         BiometricDevice.objects.filter(pk=device.pk).update(attlog_stamp=stamp)
     return len(rows)
+
+
+# ------------------------------------------------------------------ notifications
+def _fresh(device: BiometricDevice, rows: list[AttendancePunch], now: datetime) -> list[AttendancePunch]:
+    """Scans that are happening now and haven't been stored before."""
+    recent = {(r.device_user_id, r.punched_at): r for r in rows
+              if r.result != AttendancePunch.Result.BAD_CLOCK and r.punched_at >= now - RECENT}
+    if not recent:
+        return []
+    known = set(AttendancePunch.objects.filter(device=device, punched_at__in={at for _, at in recent})
+                .values_list("device_user_id", "punched_at"))
+    return [r for key, r in recent.items() if key not in known]
+
+
+def _unreported(fresh: list[AttendancePunch], now: datetime) -> list[str]:
+    """Numbers without a person that HR hasn't been told about today."""
+    numbers = {r.device_user_id for r in fresh if r.result == AttendancePunch.Result.UNMATCHED}
+    if not numbers:
+        return []
+    midnight = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
+    told = set(AttendancePunch.objects.filter(
+        device_user_id__in=numbers, result=AttendancePunch.Result.UNMATCHED, punched_at__gte=midnight,
+        received_at__lte=F("punched_at") + RECENT).values_list("device_user_id", flat=True))
+    return sorted(numbers - told)
+
+
+def _announce(device: BiometricDevice, fresh: list[AttendancePunch], unknown: list[str]) -> None:
+    """Tell people about their own check-in and check-out, and HR about numbers nobody is linked to. Attendance
+    matters more than the message: if this fails, the punches are still accepted."""
+    try:
+        with transaction.atomic():
+            for r in fresh:
+                if r.work_date:
+                    _announce_own(device, r)
+            if unknown:
+                hr = company_wide_holders("attendance.edit")
+                for number in unknown:
+                    notify(hr, kind=Notification.Kind.ATTENDANCE, link="/settings/attendance",
+                           title=f"Unknown number {number} scanned at {device.name}",
+                           body="This number isn't linked to anyone, so its scans don't count yet. Link it to a "
+                                "person in Settings → Attendance devices.")
+    except Exception:  # noqa: BLE001 - logged, and never a reason to refuse punches
+        log.exception("Couldn't send attendance notifications for device %s", device.pk)
+
+
+def _announce_own(device: BiometricDevice, punch: AttendancePunch) -> None:
+    rec = AttendanceRecord.objects.filter(user_id=punch.user_id, date=punch.work_date).first()
+    if rec is None or rec.edited_by_id:
+        return
+    if rec.check_in == punch.punched_at:
+        what, body = "in", f"Scanned at {device.name}."
+    elif rec.check_out == punch.punched_at:
+        what, body = "out", f"Scanned at {device.name}. Your last scan of the day counts as your check-out."
+    else:
+        return  # a repeat scan that changed nothing
+    at = timezone.localtime(punch.punched_at).strftime("%I:%M %p").lstrip("0")
+    notify(punch.user, kind=Notification.Kind.ATTENDANCE, link="/attendance", title=f"Checked {what} at {at}",
+           body=body)
 
 
 # ------------------------------------------------------------------ punches → attendance
@@ -220,3 +287,43 @@ def link_person(enrolment: DeviceEnrolment) -> int:
     AttendancePunch.objects.bulk_update(rows, ["user", "result", "work_date"], batch_size=500)
     _apply({(r.user_id, r.work_date) for r in rows})
     return len(rows)
+
+
+@transaction.atomic
+def unlink_person(enrolment: DeviceEnrolment, *, wrong_person: bool = False) -> int:
+    """Stop counting a number for someone. Normally the past stays: the number may be passed on to a new joiner.
+    ``wrong_person`` means the link was a mistake: its scans are taken off the person's attendance and wait for
+    the right person, who gets them through ``link_person``."""
+    number, user = enrolment.device_user_id, enrolment.user
+    enrolment.delete()
+    if not wrong_person:
+        return 0
+    list(BiometricDevice.objects.select_for_update().order_by("pk").values_list("pk", flat=True))  # no new scans now
+    mine = AttendancePunch.objects.filter(device_user_id=number, user=user)
+    taken: dict[date, set[datetime]] = {}
+    rows = list(mine.filter(result=AttendancePunch.Result.APPLIED))
+    for r in rows:
+        taken.setdefault(r.work_date, set()).add(r.punched_at)
+    mine.filter(result=AttendancePunch.Result.APPLIED).update(
+        user=None, work_date=None, result=AttendancePunch.Result.UNMATCHED)
+    mine.update(user=None)  # scans with a wrong clock never counted, but shouldn't carry the name either
+    gap = timedelta(minutes=int(config()["min_gap_minutes"]))
+    for day, times in sorted(taken.items()):
+        _take_back(user, day, times, gap)
+    return len(rows)
+
+
+def _take_back(user, day: date, times: set[datetime], gap: timedelta) -> None:
+    """Work a day out again without the scans at ``times``. Days HR has corrected are left alone."""
+    rec = AttendanceRecord.objects.select_for_update().filter(user=user, date=day).first()
+    if rec is None or rec.edited_by_id:
+        return
+    if rec.check_out in times:
+        rec.check_out = None
+    # Someone who checked in with the app was there, even if a scan had moved the time: keep that check-in.
+    if rec.check_in in times and rec.source == AttendanceRecord.Source.DEVICE:
+        rec.check_in = None
+    rec.save(update_fields=["check_in", "check_out", "updated_at"])
+    rec = apply_day(user, day, gap)
+    if rec.check_in is None and rec.check_out is None:
+        rec.delete()

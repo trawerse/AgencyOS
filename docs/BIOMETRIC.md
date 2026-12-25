@@ -82,6 +82,23 @@ in `deploy/Caddyfile`.
   ignored.
 - *Resend old punches* asks the machine for its whole memory again at its next restart.
 
+## Notifications
+
+- **The person** is told when a scan becomes their check-in or check-out. Every later scan moves the check-out, so
+  scanning out for lunch also says "Checked out".
+- **HR** (everyone who can correct attendance company-wide) is told when a number with no person linked scans, once per
+  number per day.
+- Scans that arrive more than 15 minutes late (machine offline, *Resend old punches*) notify nobody.
+- Someone who isn't registered on the machine is rejected by it. No scan is sent, so the ERP can't report it.
+
+Everyone can switch these off, or add email, under Notifications (*Attendance*).
+
+## Linked to the wrong person
+
+Remove the link and tick *This was the wrong person*, then link the number to the right one. The scans move across and
+both people's days are worked out again, except days HR has corrected. Without the tick, past attendance stays: use
+that when a number is passed on to a new joiner.
+
 ## Code
 
 `apps/attendance/biometric.py` (rules), `device_views.py` (endpoint and setup API), `tests/test_biometric.py`.

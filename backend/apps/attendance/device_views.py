@@ -197,9 +197,11 @@ class EnrolmentViewSet(mixins.ListModelMixin, mixins.CreateModelMixin, mixins.De
                      label=f"{e.user.full_name} · device number {e.device_user_id}")
 
     def perform_destroy(self, e):
-        log_activity(self.request.user, "attendance_enrolment.removed", e,
+        # ?wrong_person=true also frees the scans already counted, so they move to whoever is linked next.
+        wrong = self.request.query_params.get("wrong_person") == "true"
+        log_activity(self.request.user, "attendance_enrolment.removed", e, wrong_person=wrong,
                      label=f"{e.user.full_name} · device number {e.device_user_id}")
-        e.delete()
+        biometric.unlink_person(e, wrong_person=wrong)
 
 
 class PunchSerializer(serializers.ModelSerializer):

@@ -13,8 +13,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
-import { ConfirmDialog, EmptyState, Skeleton } from "@/components/ui/misc";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
+import { EmptyState, Skeleton } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { Section } from "@/features/settings/section";
 import { errorsOf, type Errors } from "@/features/it/common";
@@ -155,9 +155,10 @@ function People() {
   const unmatched = useQuery({ queryKey: [KEY, "unmatched"], queryFn: () => api.get<Unmatched[]>("/attendance/punches/unmatched"), refetchInterval: 30_000 });
   const [adding, setAdding] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Enrolment | null>(null);
+  const [wrong, setWrong] = useState(false);
   const del = useMutation({
-    mutationFn: (id: number) => api.del(`/attendance/enrolments/${id}`),
-    onSuccess: () => { toast.success("Link removed"); setRemoving(null); qc.invalidateQueries({ queryKey: [KEY] }); },
+    mutationFn: (id: number) => api.del(`/attendance/enrolments/${id}`, wrong ? { wrong_person: "true" } : undefined),
+    onSuccess: () => { toast.success("Link removed"); setRemoving(null); qc.invalidateQueries({ queryKey: [KEY] }); qc.invalidateQueries({ queryKey: ["attendance"] }); },
   });
   return (
     <Section title="People" description="Link each user number on the devices to a person. The same number must mean the same person on every device."
@@ -175,13 +176,16 @@ function People() {
           <thead><tr><Th>Person</Th><Th>Number on device</Th><Th /></tr></thead>
           <tbody>{links.data.map((e) => (
             <Tr key={e.id}><Td className="font-medium">{e.user.full_name}</Td><Td className="tabular">{e.device_user_id}</Td>
-              <Td align="right"><Button size="sm" variant="ghost" onClick={() => setRemoving(e)}>Remove</Button></Td></Tr>
+              <Td align="right"><Button size="sm" variant="ghost" onClick={() => { setWrong(false); setRemoving(e); }}>Remove</Button></Td></Tr>
           ))}</tbody>
         </Table>
       )}
       <LinkDialog number={adding} onClose={() => setAdding(null)} />
-      <ConfirmDialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} title={`Remove the link for ${removing?.user.full_name ?? ""}?`} reversible
-        description="New punches with this number stop counting. Attendance already recorded stays." confirmLabel="Remove" danger loading={del.isPending} onConfirm={() => removing && del.mutate(removing.id)} />
+      <Dialog open={!!removing} onOpenChange={(o) => !o && setRemoving(null)} size="sm" title={`Remove the link for ${removing?.user.full_name ?? ""}?`}
+        description={wrong ? "Punches counted for this number are taken off this person's attendance. Link the number to the right person to count them there. Days HR has corrected don't change." : "New punches with this number stop counting. Attendance already recorded stays."}
+        footer={<><Button variant="secondary" onClick={() => setRemoving(null)}>Cancel</Button><Button variant="danger" loading={del.isPending} onClick={() => removing && del.mutate(removing.id)}>Remove</Button></>}>
+        <label className="flex items-center gap-2 text-[14px]"><Checkbox checked={wrong} onChange={(e) => setWrong(e.target.checked)} /> This was the wrong person</label>
+      </Dialog>
     </Section>
   );
 }
