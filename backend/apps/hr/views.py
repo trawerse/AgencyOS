@@ -156,6 +156,11 @@ class EmployeeViewSet(DocumentActionsMixin, _Scoped, mixins.ListModelMixin, mixi
             if secret in changes:
                 changes[secret] = ["•••", "•••"]
         log_activity(self.request.user, "hr.profile_updated", obj, label=obj.user.full_name, changes=changes)
+        if "gender" in changes:  # the check-out time can depend on it
+            from apps.attendance.models import AttendanceRecord
+            from apps.attendance.services import rejudge
+
+            rejudge(AttendanceRecord.objects.filter(user=obj.user))
 
     @action(detail=True, methods=["post"])
     def confirm(self, request, pk=None):

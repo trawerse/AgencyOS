@@ -20,6 +20,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     ...((me.features?.recruitment && me.capabilities.view_recruitment) || (me.features?.admissions && me.capabilities.view_admissions)
       ? [{ value: "/settings/documents", label: "Document checklists" }] : []),
     ...(me.features?.["integrations.biometric"] && hasPermission(me, "attendance.edit", "all") ? [{ value: "/settings/attendance", label: "Attendance devices" }] : []),
+    ...(hasPermission(me, "attendance.edit", "all") ? [{ value: "/settings/attendance-rules", label: "Attendance rules" }] : []),
     ...(hasPermission(me, "automation.view") ? [{ value: "/settings/automation", label: "Automation" }] : []),
     { value: "/settings/approvals", label: hasPermission(me, "approvals.view") ? "Approvals" : "Delegation" },
   ];

@@ -22,6 +22,7 @@ import { Field, Input, Select } from "@/components/ui/input";
 import { EmptyState, PageHeader, Segmented, Skeleton, ViewBar } from "@/components/ui/misc";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { useCheckInOut, useTodayAttendance } from "@/components/shell/check-in";
+import { PersonLog } from "@/features/attendance/person-log";
 
 export default function AttendancePage() {
   const me = useMe();
@@ -53,7 +54,7 @@ function Mine() {
   });
   const rows = q.data?.results ?? [];
   const worked = rows.reduce((s, r) => s + r.worked_minutes, 0);
-  const late = rows.filter((r) => r.status === "LATE").length;
+  const late = rows.filter((r) => r.status === "LATE" || r.late_minutes > 0).length;
   const remote = rows.filter((r) => r.mode === "REMOTE").length;
   const r = today.data?.record;
 
@@ -98,8 +99,8 @@ function Mine() {
 
       <div>
         {q.isLoading ? <Skeleton className="h-40" /> : rows.length === 0 ? <EmptyState title="No attendance recorded this month" /> : (
-          <Table hide={{ sm: [3, 4], md: [6, 7] }}>
-            <thead><tr><Th>Date</Th><Th>Check in</Th><Th>Check out</Th><Th align="right">Worked</Th><Th>Status</Th><Th>Mode</Th><Th>Note</Th></tr></thead>
+          <Table hide={{ sm: [4, 5, 6], md: [8, 9] }}>
+            <thead><tr><Th>Date</Th><Th>Check in</Th><Th>Check out</Th><Th align="right">Worked</Th><Th align="right">Late</Th><Th align="right">Overtime</Th><Th>Status</Th><Th>Mode</Th><Th>Note</Th></tr></thead>
             <tbody>
               {rows.map((a) => (
                 <Tr key={a.id}>
@@ -107,6 +108,8 @@ function Mine() {
                   <Td className="tabular">{fmtTime(a.check_in)}</Td>
                   <Td className="tabular">{fmtTime(a.check_out)}</Td>
                   <Td align="right">{a.worked_minutes ? fmtMinutes(a.worked_minutes) : "—"}</Td>
+                  <Td align="right">{a.late_minutes ? fmtMinutes(a.late_minutes) : "—"}</Td>
+                  <Td align="right">{a.overtime_minutes ? fmtMinutes(a.overtime_minutes) : "—"}</Td>
                   <Td><Badge tone={ATTENDANCE_STATUS[a.status].tone}>{ATTENDANCE_STATUS[a.status].label}</Badge></Td>
                   <Td className="text-muted">{a.source === "DEVICE" ? "Biometric" : a.mode === "REMOTE" ? "Remote" : "Office"}</Td>
                   <Td className="max-w-56 truncate text-muted">{a.note || (a.edited_by ? `Corrected by ${a.edited_by.full_name}` : "")}</Td>
@@ -127,15 +130,23 @@ function TeamBoard() {
   const me = useMe();
   const [date, setDate] = useState(isoDate(new Date()));
   const [editing, setEditing] = useState<AttendanceRecord | null>(null);
+  const [open, setOpen] = useState<BoardRow["user"] | null>(null);
+  const [search, setSearch] = useState("");
   const q = useQuery({ queryKey: ["attendance", "board", date], queryFn: () => api.get<Board>("/attendance/board", { date }) });
   const s = q.data?.summary;
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const rows = (q.data?.rows ?? []).filter((r) => {
+    const text = `${r.user.full_name} ${r.user.job_title} ${r.user.department ?? ""}`.toLowerCase();
+    return words.every((w) => text.includes(w));
+  });
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-1">
         <Button variant="ghost" size="icon" aria-label="Previous day" onClick={() => setDate(isoDate(addDays(toDate(date), -1)))}><CaretLeftIcon /></Button>
         <Input type="date" value={date} max={isoDate(new Date())} onChange={(e) => e.target.value && setDate(e.target.value)} className="w-40 h-7" />
         <Button variant="ghost" size="icon" aria-label="Next day" disabled={date >= isoDate(new Date())} onClick={() => setDate(isoDate(addDays(toDate(date), 1)))}><CaretRightIcon /></Button>
         <Button variant="ghost" size="sm" onClick={() => setDate(isoDate(new Date()))}>Today</Button>
+        <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or department" aria-label="Search people" className="ml-auto h-7 w-64" />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         <StatCard hue="green" label="Present" value={s?.present ?? "–"} tone="good" />
@@ -145,17 +156,19 @@ function TeamBoard() {
         <StatCard hue="gray" label="Not in" value={s?.not_in ?? "–"} />
       </div>
       <div>
-        {!q.data ? <Skeleton className="h-60" /> : (
-          <Table hide={{ sm: [6], md: [2, 5, 7], xl: [2] }}>
-            <thead><tr><Th>Person</Th><Th>Department</Th><Th>Status</Th><Th>In</Th><Th>Out</Th><Th align="right">Worked</Th><Th>Mode</Th>{me.capabilities.edit_attendance && <Th />}</tr></thead>
+        {!q.data ? <Skeleton className="h-60" /> : rows.length === 0 ? <EmptyState title="Nobody matches" description="Try another name or department." /> : (
+          <Table hide={{ sm: [6, 7], md: [2, 8, 9], xl: [2] }}>
+            <thead><tr><Th>Person</Th><Th>Department</Th><Th>Status</Th><Th>In</Th><Th>Out</Th><Th align="right">Late</Th><Th align="right">Overtime</Th><Th align="right">Worked</Th><Th>Mode</Th>{me.capabilities.edit_attendance && <Th />}</tr></thead>
             <tbody>
-              {q.data.rows.map((r) => (
+              {rows.map((r) => (
                 <Tr key={r.user.id}>
-                  <Td><span className="flex items-center gap-2 whitespace-nowrap"><Avatar user={r.user} size="sm" /><span className="font-medium">{r.user.full_name}</span><span className="hidden text-[12px] text-muted xl:inline">{r.user.job_title}</span></span></Td>
+                  <Td><button type="button" onClick={() => setOpen(r.user)} aria-label={`Show the attendance log for ${r.user.full_name}`} className="group flex items-center gap-2 text-left whitespace-nowrap"><Avatar user={r.user} size="sm" /><span className="font-medium group-hover:underline">{r.user.full_name}</span><span className="hidden text-[12px] text-muted xl:inline">{r.user.job_title}</span></button></Td>
                   <Td className="text-muted">{r.user.department ?? "—"}</Td>
                   <Td><Badge tone={ATTENDANCE_STATUS[r.state].tone}>{r.state === "ON_LEAVE" && r.leave_type ? `${LEAVE_TYPE[r.leave_type]} leave` : ATTENDANCE_STATUS[r.state].label}</Badge></Td>
                   <Td className="tabular">{fmtTime(r.record?.check_in)}</Td>
                   <Td className="tabular">{fmtTime(r.record?.check_out)}</Td>
+                  <Td align="right">{r.record?.late_minutes ? fmtMinutes(r.record.late_minutes) : "—"}</Td>
+                  <Td align="right">{r.record?.overtime_minutes ? fmtMinutes(r.record.overtime_minutes) : "—"}</Td>
                   <Td align="right">{r.record?.worked_minutes ? fmtMinutes(r.record.worked_minutes) : "—"}</Td>
                   <Td className="text-muted">{r.record ? (r.record.source === "DEVICE" ? "Biometric" : r.record.mode === "REMOTE" ? "Remote" : "Office") : "—"}</Td>
                   {me.capabilities.edit_attendance && (
@@ -167,6 +180,7 @@ function TeamBoard() {
           </Table>
         )}
       </div>
+      {open && <PersonLog key={open.id} person={open} date={date} onClose={() => setOpen(null)} />}
       <CorrectionDialog record={editing} onClose={() => setEditing(null)} />
     </div>
   );

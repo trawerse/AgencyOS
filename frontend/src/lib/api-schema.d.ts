@@ -1627,6 +1627,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/attendance/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every scan a machine sent for one person (yourself unless ``user`` is given), newest first. */
+        get: operations["attendance_logs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/attendance/punches": {
         parameters: {
             query?: never;
@@ -1653,6 +1670,22 @@ export interface paths {
         /** @description Numbers seen on the machines that aren't linked to anyone yet. */
         get: operations["attendance_punches_unmatched_retrieve"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attendance_rules_retrieve"];
+        put: operations["attendance_rules_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -8999,6 +9032,10 @@ export interface components {
             readonly source: components["schemas"]["AttendanceSourceEnum"];
             note?: string;
             readonly worked_minutes: number;
+            readonly late_minutes: number;
+            /** @description Left this long before the end of the day */
+            readonly early_minutes: number;
+            readonly overtime_minutes: number;
             readonly edited_by: components["schemas"]["UserMini"];
             /** Format: date-time */
             readonly updated_at: string;
@@ -19158,7 +19195,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                /** @description A unique integer value identifying this attendance record. */
+                id: number;
             };
             cookie?: never;
         };
@@ -19185,7 +19223,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                /** @description A unique integer value identifying this attendance record. */
+                id: number;
             };
             cookie?: never;
         };
@@ -19622,6 +19661,25 @@ export interface operations {
             };
         };
     };
+    attendance_logs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
+                };
+            };
+        };
+    };
     attendance_punches_list: {
         parameters: {
             query?: {
@@ -19675,6 +19733,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Punch"];
+                };
+            };
+        };
+    };
+    attendance_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
+                };
+            };
+        };
+    };
+    attendance_rules_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AttendanceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendanceRequest"];
+                "multipart/form-data": components["schemas"]["AttendanceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attendance"];
                 };
             };
         };

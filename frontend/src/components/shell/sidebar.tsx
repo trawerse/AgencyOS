@@ -62,6 +62,7 @@ export function Sidebar({ onNavigate, onSearch, onCollapse }: { onNavigate?: () 
     <div className="flex h-full flex-col bg-sidebar">
       <div className="group/ws flex items-center gap-1 px-2 pt-2 pb-1">
         <WorkspaceMenu />
+        <Notifications onNavigate={onNavigate} />
         {onCollapse && (
           <button
             type="button"
@@ -81,7 +82,6 @@ export function Sidebar({ onNavigate, onSearch, onCollapse }: { onNavigate?: () 
           <span className="text-[12px] font-normal text-subtle opacity-0 group-hover:opacity-100">Ctrl K</span>
         </button>
         <NavLink item={itemForPath("/dashboard")!} active={isActive("/dashboard")} onNavigate={onNavigate} />
-        <Notifications onNavigate={onNavigate} />
       </div>
 
       <nav className="flex-1 overflow-y-auto px-2 pb-3 scrollbar-thin">

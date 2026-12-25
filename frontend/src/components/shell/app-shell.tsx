@@ -10,6 +10,7 @@ import { CheckInPill } from "./check-in";
 import { CommandPalette } from "./command";
 import { Crumb, useCrumb } from "./crumb";
 import { canOpen, itemForPath } from "./nav";
+import { Notifications } from "./notifications";
 import { Sidebar } from "./sidebar";
 import { TaskPeek } from "@/features/tasks/task-peek";
 import { EmptyState } from "@/components/ui/misc";
@@ -68,6 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <CaretDoubleRightIcon className="size-[18px]" />
             </button>
           )}
+          <div className={cn(!collapsed && "lg:hidden")}><Notifications /></div>
           <Breadcrumb />
           <div className="ml-auto flex shrink-0 items-center gap-1">
             <CheckInPill />

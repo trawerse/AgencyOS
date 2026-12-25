@@ -9,6 +9,8 @@ from rest_framework.response import Response
 
 from apps.accounts.models import User
 from apps.rbac.engine import access_for
+from apps.rbac.engine import can as has_permission
+from apps.rbac.registry import ALL
 from apps.rbac.services import company_wide_holders
 from apps.core.capabilities import can
 from apps.core.exceptions import Conflict
@@ -17,9 +19,10 @@ from apps.automation.engine import emit
 from apps.automation.models import Trigger
 from apps.core.services import log_activity, notify
 
-from .models import AttendanceRecord, LeaveRequest
-from .serializers import AttendanceSerializer, LeaveRequestSerializer
-from .services import can_review_leave, leave_balance, requested_days, workday_start
+from . import services
+from .models import AttendancePunch, AttendanceRecord, LeaveRequest
+from .serializers import AttendanceRulesSerializer, AttendanceSerializer, LeaveRequestSerializer
+from .services import can_review_leave, leave_balance, requested_days
 
 
 def _date(v, field):
@@ -47,6 +50,9 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
     def get_queryset(self):
         user, p = self.request.user, self.request.query_params
         qs = AttendanceRecord.objects.select_related("user", "edited_by")
+        if self.action in ("update", "partial_update"):  # correcting: anyone the editor's role covers
+            ids = attendance_scope_ids(user, "attendance.edit")
+            return qs if ids is None else qs.filter(user_id__in=ids)
         if p.get("scope") == "team" and can(user, "view_team_attendance"):
             ids = attendance_scope_ids(user)
             if ids is not None:
@@ -67,6 +73,8 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
         if not (serializer.validated_data.get("note") or "").strip():
             raise ValidationError({"note": "Add a note explaining the correction."})
         rec = serializer.save(edited_by=self.request.user)
+        services.judge(rec, keep_status=True)  # HR decides the status; lateness and overtime follow the times
+        rec.save(update_fields=services.JUDGED)
         log_activity(self.request.user, "attendance.corrected", rec, label=f"{rec.user.full_name} · {rec.date}")
         notify(rec.user, actor=self.request.user, kind=Notification.Kind.ATTENDANCE, link="/attendance",
                title=f"Your attendance for {rec.date:%b %d} was corrected", body=rec.note)
@@ -81,7 +89,8 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
         return Response({
             "record": AttendanceSerializer(rec).data if rec else None,
             "on_leave": on_leave,
-            "workday_start": workday_start(today, request.user).isoformat(),
+            "workday_start": services.day_hours(request.user, today, services.shift_for(request.user),
+                                                services.rules())[0].isoformat(),
             "server_time": timezone.now().isoformat(),
         })
 
@@ -92,30 +101,61 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
         mode = request.data.get("mode", AttendanceRecord.Mode.OFFICE)
         if mode not in AttendanceRecord.Mode.values:
             raise ValidationError({"mode": "Choose office or remote."})
-        status = AttendanceRecord.Status.LATE if now > workday_start(today, request.user) else AttendanceRecord.Status.PRESENT
+        rec = AttendanceRecord(user=request.user, date=today, check_in=now, mode=mode,
+                               note=(request.data.get("note") or "")[:255])
+        services.judge(rec)
         try:
             with transaction.atomic():
-                rec = AttendanceRecord.objects.create(
-                    user=request.user, date=today, check_in=now, status=status, mode=mode,
-                    note=(request.data.get("note") or "")[:255],
-                )
+                rec.save(force_insert=True)
         except IntegrityError:
             raise Conflict("You've already checked in today.")
         return Response(AttendanceSerializer(rec).data, status=201)
 
     @action(detail=False, methods=["post"], url_path="check-out")
     def check_out(self, request):
-        from django.conf import settings
         rec = AttendanceRecord.objects.filter(user=request.user, date=timezone.localdate()).first()
         if rec is None or rec.check_in is None:
             raise Conflict("You haven't checked in today.")
         if rec.check_out:
             raise Conflict("You've already checked out today.")
         rec.check_out = timezone.now()
-        if rec.worked_minutes < settings.AGENCY["HALF_DAY_MINUTES"]:
-            rec.status = AttendanceRecord.Status.HALF_DAY
-        rec.save(update_fields=["check_out", "status", "updated_at"])
+        services.judge(rec)
+        rec.save(update_fields=["check_out", *services.JUDGED, "updated_at"])
         return Response(AttendanceSerializer(rec).data)
+
+    @action(detail=False, methods=["get"])
+    def logs(self, request):
+        """Every scan a machine sent for one person (yourself unless ``user`` is given), newest first."""
+        p = request.query_params
+        uid = p.get("user") or str(request.user.pk)
+        if not uid.isdigit():
+            raise ValidationError({"user": "Choose a person."})
+        if int(uid) != request.user.pk:
+            ids = attendance_scope_ids(request.user) if can(request.user, "view_team_attendance") else set()
+            if ids is not None and int(uid) not in ids:
+                raise PermissionDenied("You can't view this person's attendance.")
+        qs = AttendancePunch.objects.filter(user_id=uid, work_date__isnull=False).select_related("device")
+        if d := _date(p.get("date_from"), "date_from"):
+            qs = qs.filter(work_date__gte=d)
+        if d := _date(p.get("date_to"), "date_to"):
+            qs = qs.filter(work_date__lte=d)
+        return Response([{"id": x.pk, "date": x.work_date.isoformat(), "at": x.punched_at.isoformat(),
+                          "device": x.device.name} for x in qs[:2000]])
+
+    @action(detail=False, methods=["get", "put"])
+    def rules(self, request):
+        if not has_permission(request.user, "attendance.edit", ALL):
+            raise PermissionDenied("Only people who can correct attendance company-wide can manage its rules.")
+        if request.method == "PUT":
+            ser = AttendanceRulesSerializer(data=request.data)
+            ser.is_valid(raise_exception=True)
+            before = services.rules()
+            with transaction.atomic():
+                after = services.save_rules(request.user, ser.validated_data)
+                n = services.rejudge(AttendanceRecord.objects.all())
+                log_activity(request.user, "attendance.rules_changed", request.user, label="Attendance rules", days=n,
+                             changes={k: [before.get(k), v] for k, v in after.items() if before.get(k) != v})
+        return Response(services.rules())
 
     @action(detail=False, methods=["get"])
     def board(self, request):
@@ -139,7 +179,8 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
                 state = "ON_LEAVE"; summary["on_leave"] += 1
             elif rec:
                 state = rec.status
-                summary["late" if rec.status == AttendanceRecord.Status.LATE else "present"] += 1
+                late = rec.status == AttendanceRecord.Status.LATE or rec.late_minutes > 0
+                summary["not_in" if rec.status == AttendanceRecord.Status.ABSENT else "late" if late else "present"] += 1
                 summary["remote"] += rec.mode == AttendanceRecord.Mode.REMOTE
             else:
                 state = "NOT_IN"; summary["not_in"] += 1

@@ -29,6 +29,9 @@ class AttendanceRecord(models.Model):
     mode = models.CharField(max_length=8, choices=Mode.choices, default=Mode.OFFICE)
     source = models.CharField(max_length=8, choices=Source.choices, default=Source.WEB,
                               help_text="Where the day's first check-in came from")
+    late_minutes = models.PositiveSmallIntegerField(default=0)
+    early_minutes = models.PositiveSmallIntegerField(default=0, help_text="Left this long before the end of the day")
+    overtime_minutes = models.PositiveSmallIntegerField(default=0)
     note = models.CharField(max_length=255, blank=True)
     edited_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"

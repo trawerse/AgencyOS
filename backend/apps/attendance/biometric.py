@@ -9,7 +9,6 @@ import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
@@ -20,7 +19,7 @@ from apps.core.services import notify
 from apps.rbac.services import company_wide_holders
 
 from .models import AttendancePunch, AttendanceRecord, BiometricDevice, DeviceEnrolment
-from .services import shift_for, workday_start
+from .services import JUDGED, judge, shift_for, turnover
 
 log = logging.getLogger(__name__)
 
@@ -128,17 +127,8 @@ def work_date(user, at: datetime) -> date:
     """The working day a punch counts for. The day turns over halfway between the end of one shift and the start
     of the next, so leaving at 06:00 after a night shift (or at 00:30 after a late evening) closes the day before."""
     local = timezone.localtime(at)
-    shift = shift_for(user)
-    if shift is not None:
-        start = shift.start_time.hour * 60 + shift.start_time.minute
-        end = shift.end_time.hour * 60 + shift.end_time.minute
-    else:
-        hh, mm = (int(x) for x in settings.AGENCY["WORKDAY_START"].split(":"))
-        start = hh * 60 + mm
-        end = (start + 9 * 60) % 1440
-    off_from = end if end <= start else end - 1440  # minutes relative to midnight of the starting day
-    turnover = max(0, (off_from + start) // 2)
-    return local.date() - timedelta(days=1) if local.hour * 60 + local.minute < turnover else local.date()
+    ended = local.hour * 60 + local.minute >= turnover(shift_for(user))
+    return local.date() if ended else local.date() - timedelta(days=1)
 
 
 @transaction.atomic
@@ -266,13 +256,8 @@ def apply_day(user, day: date, gap: timedelta) -> AttendanceRecord | None:
         except IntegrityError:  # checked in through the app at the same moment
             return apply_day(user, day, gap)
     rec.check_in, rec.check_out = check_in, max(exits, default=None)
-    if rec.check_out and rec.worked_minutes < settings.AGENCY["HALF_DAY_MINUTES"]:
-        rec.status = AttendanceRecord.Status.HALF_DAY
-    elif check_in > workday_start(day, user):
-        rec.status = AttendanceRecord.Status.LATE
-    else:
-        rec.status = AttendanceRecord.Status.PRESENT
-    rec.save(update_fields=["check_in", "check_out", "status", "updated_at"])
+    judge(rec)
+    rec.save(update_fields=["check_in", "check_out", *JUDGED, "updated_at"])
     return rec
 
 

@@ -14,14 +14,34 @@ class AttendanceSerializer(serializers.ModelSerializer):
     class Meta:
         model = AttendanceRecord
         fields = ["id", "user", "date", "check_in", "check_out", "status", "mode", "source", "note", "worked_minutes",
-                  "edited_by", "updated_at"]
-        read_only_fields = ["date", "source"]
+                  "late_minutes", "early_minutes", "overtime_minutes", "edited_by", "updated_at"]
+        read_only_fields = ["date", "source", "late_minutes", "early_minutes", "overtime_minutes"]
 
     def validate(self, attrs):
         ci = attrs.get("check_in", getattr(self.instance, "check_in", None))
         co = attrs.get("check_out", getattr(self.instance, "check_out", None))
         if ci and co and co <= ci:
             raise serializers.ValidationError({"check_out": "Check-out must be after check-in."})
+        return attrs
+
+
+class AttendanceRulesSerializer(serializers.Serializer):
+    TIME = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+    starts_on = serializers.DateField(allow_null=True)
+    in_by = serializers.RegexField(TIME)
+    out_by = serializers.RegexField(TIME)
+    out_by_female = serializers.RegexField(TIME)
+    late = serializers.ChoiceField(["HALF_DAY", "LATE"])
+    early = serializers.ChoiceField(["HALF_DAY", "NONE"])
+    no_punch_out = serializers.ChoiceField(["ABSENT", "HALF_DAY", "NONE"])
+    overtime_after = serializers.IntegerField(min_value=0, max_value=480)
+
+    def validate(self, attrs):
+        for f in ("out_by", "out_by_female"):
+            if attrs[f] <= attrs["in_by"]:
+                raise serializers.ValidationError({f: "Must be later than the check-in time."})
+        attrs["starts_on"] = attrs["starts_on"].isoformat() if attrs["starts_on"] else None
         return attrs
 
 

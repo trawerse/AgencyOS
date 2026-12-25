@@ -336,6 +336,9 @@ export interface AttendanceRecord {
   source: "WEB" | "DEVICE";
   note: string;
   worked_minutes: number;
+  late_minutes: number;
+  early_minutes: number;
+  overtime_minutes: number;
   edited_by: UserMini | null;
   updated_at: string;
 }
