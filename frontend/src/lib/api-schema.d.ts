@@ -1495,6 +1495,171 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/attendance/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attendance_devices_list"];
+        put?: never;
+        post: operations["attendance_devices_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attendance_devices_retrieve"];
+        put: operations["attendance_devices_update"];
+        post?: never;
+        delete: operations["attendance_devices_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["attendance_devices_partial_update"];
+        trace?: never;
+    };
+    "/api/attendance/devices/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["attendance_devices_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/devices/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["attendance_devices_block_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/devices/{id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Ask for everything in the machine's memory again (from ``import_from``) when it next restarts. */
+        post: operations["attendance_devices_resend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/devices/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attendance_devices_config_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["attendance_devices_config_partial_update"];
+        trace?: never;
+    };
+    "/api/attendance/enrolments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Which person each number on the machines is. To change a link, remove it and add the right one. */
+        get: operations["attendance_enrolments_list"];
+        put?: never;
+        /** @description Which person each number on the machines is. To change a link, remove it and add the right one. */
+        post: operations["attendance_enrolments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/enrolments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** @description Which person each number on the machines is. To change a link, remove it and add the right one. */
+        delete: operations["attendance_enrolments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/punches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["attendance_punches_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/attendance/punches/unmatched": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Numbers seen on the machines that aren't linked to anyone yet. */
+        get: operations["attendance_punches_unmatched_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/attendance/today": {
         parameters: {
             query?: never;
@@ -8454,7 +8619,7 @@ export interface components {
             readonly completed_at: string | null;
             readonly completed_by: components["schemas"]["UserMini"];
             outcome?: components["schemas"]["OutcomeEnum"] | components["schemas"]["BlankEnum"];
-            direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
+            direction?: components["schemas"]["ActivityDirectionEnum"] | components["schemas"]["BlankEnum"];
             duration_minutes?: number | null;
             location?: string;
             /** @description Feedback score 1–5 */
@@ -8478,6 +8643,12 @@ export interface components {
             /** Format: date-time */
             readonly escalated_at: string | null;
         };
+        /**
+         * @description * `OUT` - Outgoing
+         *     * `IN` - Incoming
+         * @enum {string}
+         */
+        ActivityDirectionEnum: "OUT" | "IN";
         /**
          * @description * `FOLLOW_UP` - Follow-up
          *     * `CALL` - Call
@@ -8519,7 +8690,7 @@ export interface components {
             /** Format: date-time */
             due_at?: string | null;
             outcome?: components["schemas"]["OutcomeEnum"] | components["schemas"]["BlankEnum"];
-            direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
+            direction?: components["schemas"]["ActivityDirectionEnum"] | components["schemas"]["BlankEnum"];
             duration_minutes?: number | null;
             location?: string;
             /** @description Feedback score 1–5 */
@@ -8819,6 +8990,13 @@ export interface components {
             check_out?: string | null;
             status?: components["schemas"]["AttendanceStatusEnum"];
             mode?: components["schemas"]["AttendanceModeEnum"];
+            /**
+             * @description Where the day's first check-in came from
+             *
+             *     * `WEB` - App
+             *     * `DEVICE` - Biometric device
+             */
+            readonly source: components["schemas"]["AttendanceSourceEnum"];
             note?: string;
             readonly worked_minutes: number;
             readonly edited_by: components["schemas"]["UserMini"];
@@ -8840,6 +9018,12 @@ export interface components {
             mode?: components["schemas"]["AttendanceModeEnum"];
             note?: string;
         };
+        /**
+         * @description * `WEB` - App
+         *     * `DEVICE` - Biometric device
+         * @enum {string}
+         */
+        AttendanceSourceEnum: "WEB" | "DEVICE";
         /**
          * @description * `PRESENT` - Present
          *     * `LATE` - Late
@@ -9971,12 +10155,58 @@ export interface components {
          * @enum {string}
          */
         DestinationEnum: "ABROAD" | "INDIA";
+        Device: {
+            readonly id: number;
+            name: string;
+            serial_number: string;
+            location?: string;
+            readonly status: components["schemas"]["DeviceStatusEnum"];
+            direction?: components["schemas"]["DeviceDirectionEnum"];
+            utc_offset_minutes?: number;
+            allowed_ips?: string[];
+            /**
+             * Format: date
+             * @description Older punches in the machine's memory are skipped
+             */
+            import_from?: string | null;
+            readonly online: boolean;
+            /** Format: date-time */
+            readonly last_seen_at: string | null;
+            readonly last_ip: string | null;
+            /**
+             * Format: date-time
+             * @description Last contact from an address not allowed
+             */
+            readonly refused_at: string | null;
+            readonly refused_ip: string | null;
+        };
         /**
-         * @description * `OUT` - Outgoing
-         *     * `IN` - Incoming
+         * @description * `AUTO` - In and out
+         *     * `IN` - Entry only
+         *     * `OUT` - Exit only
          * @enum {string}
          */
-        DirectionEnum: "OUT" | "IN";
+        DeviceDirectionEnum: "AUTO" | "IN" | "OUT";
+        DeviceRequest: {
+            name: string;
+            serial_number: string;
+            location?: string;
+            direction?: components["schemas"]["DeviceDirectionEnum"];
+            utc_offset_minutes?: number;
+            allowed_ips?: string[];
+            /**
+             * Format: date
+             * @description Older punches in the machine's memory are skipped
+             */
+            import_from?: string | null;
+        };
+        /**
+         * @description * `PENDING` - Waiting for approval
+         *     * `ACTIVE` - Active
+         *     * `BLOCKED` - Blocked
+         * @enum {string}
+         */
+        DeviceStatusEnum: "PENDING" | "ACTIVE" | "BLOCKED";
         /**
          * @description * `NONE` - No discount
          *     * `PENDING` - Awaiting approval
@@ -10678,7 +10908,7 @@ export interface components {
             /** @description Employer's interviewer or panel */
             interviewer?: string;
             status?: components["schemas"]["InterviewStatusEnum"];
-            result?: components["schemas"]["ResultEnum"] | components["schemas"]["BlankEnum"];
+            result?: components["schemas"]["InterviewResultEnum"] | components["schemas"]["BlankEnum"];
             cancel_reason?: string;
             readonly feedback: components["schemas"]["Feedback"][];
             readonly candidate: string;
@@ -10705,9 +10935,17 @@ export interface components {
             /** @description Employer's interviewer or panel */
             interviewer?: string;
             status?: components["schemas"]["InterviewStatusEnum"];
-            result?: components["schemas"]["ResultEnum"] | components["schemas"]["BlankEnum"];
+            result?: components["schemas"]["InterviewResultEnum"] | components["schemas"]["BlankEnum"];
             cancel_reason?: string;
         };
+        /**
+         * @description * `` - Awaiting result
+         *     * `PASSED` - Cleared
+         *     * `FAILED` - Not cleared
+         *     * `ON_HOLD` - On hold
+         * @enum {string}
+         */
+        InterviewResultEnum: "PASSED" | "FAILED" | "ON_HOLD";
         /**
          * @description * `SCHEDULED` - Scheduled
          *     * `COMPLETED` - Completed
@@ -11662,6 +11900,7 @@ export interface components {
         PaginatedPortalAccountList: components["schemas"]["PortalAccount"][];
         PaginatedProgramList: components["schemas"]["Program"][];
         PaginatedProjectList: components["schemas"]["Project"][];
+        PaginatedPunchList: components["schemas"]["Punch"][];
         PaginatedQuotationListList: components["schemas"]["QuotationList"][];
         PaginatedReceiptList: components["schemas"]["Receipt"][];
         PaginatedReferralList: components["schemas"]["Referral"][];
@@ -11755,7 +11994,7 @@ export interface components {
             /** Format: date-time */
             due_at?: string | null;
             outcome?: components["schemas"]["OutcomeEnum"] | components["schemas"]["BlankEnum"];
-            direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
+            direction?: components["schemas"]["ActivityDirectionEnum"] | components["schemas"]["BlankEnum"];
             duration_minutes?: number | null;
             location?: string;
             /** @description Feedback score 1–5 */
@@ -12146,6 +12385,19 @@ export interface components {
             settings?: unknown;
             position?: number;
             is_active?: boolean;
+        };
+        PatchedDeviceRequest: {
+            name?: string;
+            serial_number?: string;
+            location?: string;
+            direction?: components["schemas"]["DeviceDirectionEnum"];
+            utc_offset_minutes?: number;
+            allowed_ips?: string[];
+            /**
+             * Format: date
+             * @description Older punches in the machine's memory are skipped
+             */
+            import_from?: string | null;
         };
         PatchedDistributionRuleRequest: {
             name?: string;
@@ -13571,6 +13823,30 @@ export interface components {
          * @enum {string}
          */
         ProjectStatusEnum: "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
+        Punch: {
+            readonly id: number;
+            device: number;
+            readonly device_name: string;
+            device_user_id: string;
+            readonly user: components["schemas"]["UserMini"];
+            /** Format: date-time */
+            punched_at: string;
+            /**
+             * Format: date
+             * @description Working day it counts for (night shifts differ)
+             */
+            work_date?: string | null;
+            result: components["schemas"]["PunchResultEnum"];
+            /** Format: date-time */
+            readonly received_at: string;
+        };
+        /**
+         * @description * `APPLIED` - Counted
+         *     * `UNMATCHED` - No person linked
+         *     * `BAD_CLOCK` - Machine clock is ahead
+         * @enum {string}
+         */
+        PunchResultEnum: "APPLIED" | "UNMATCHED" | "BAD_CLOCK";
         /**
          * @description * `NOT_TESTED` - Not tested
          *     * `PASSED` - QA passed
@@ -13967,14 +14243,6 @@ export interface components {
             /** @description 1 (nice to have) – 5 (critical) */
             weight?: number;
         };
-        /**
-         * @description * `` - Awaiting result
-         *     * `PASSED` - Cleared
-         *     * `FAILED` - Not cleared
-         *     * `ON_HOLD` - On hold
-         * @enum {string}
-         */
-        ResultEnum: "PASSED" | "FAILED" | "ON_HOLD";
         Review: {
             readonly id: number;
             readonly person: string;
@@ -19004,6 +19272,409 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Attendance"];
+                };
+            };
+        };
+    };
+    attendance_devices_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"][];
+                };
+            };
+        };
+    };
+    attendance_devices_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    attendance_devices_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDeviceRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDeviceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_block_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_resend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this biometric device. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DeviceRequest"];
+                "multipart/form-data": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_config_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_devices_config_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDeviceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDeviceRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDeviceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    attendance_enrolments_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A search term. */
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrolment"][];
+                };
+            };
+        };
+    };
+    attendance_enrolments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrolmentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EnrolmentRequest"];
+                "multipart/form-data": components["schemas"]["EnrolmentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Enrolment"];
+                };
+            };
+        };
+    };
+    attendance_enrolments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A unique integer value identifying this device enrolment. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    attendance_punches_list: {
+        parameters: {
+            query?: {
+                device?: number;
+                device_user_id?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `APPLIED` - Counted
+                 *     * `UNMATCHED` - No person linked
+                 *     * `BAD_CLOCK` - Machine clock is ahead
+                 */
+                result?: "APPLIED" | "BAD_CLOCK" | "UNMATCHED";
+                /** @description A search term. */
+                search?: string;
+                user?: number;
+                work_date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPunchList"];
+                };
+            };
+        };
+    };
+    attendance_punches_unmatched_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Punch"];
                 };
             };
         };

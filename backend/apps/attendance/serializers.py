@@ -13,9 +13,9 @@ class AttendanceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AttendanceRecord
-        fields = ["id", "user", "date", "check_in", "check_out", "status", "mode", "note", "worked_minutes",
+        fields = ["id", "user", "date", "check_in", "check_out", "status", "mode", "source", "note", "worked_minutes",
                   "edited_by", "updated_at"]
-        read_only_fields = ["date"]
+        read_only_fields = ["date", "source"]
 
     def validate(self, attrs):
         ci = attrs.get("check_in", getattr(self.instance, "check_in", None))

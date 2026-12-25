@@ -333,6 +333,7 @@ export interface AttendanceRecord {
   check_out: string | null;
   status: AttendanceStatus;
   mode: "OFFICE" | "REMOTE";
+  source: "WEB" | "DEVICE";
   note: string;
   worked_minutes: number;
   edited_by: UserMini | null;

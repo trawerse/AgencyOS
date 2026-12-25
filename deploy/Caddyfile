@@ -1,5 +1,5 @@
 # Caddy: HTTPS for {$DOMAIN} with automatic Let's Encrypt certificates.
-# /api, /admin and /static go straight to Django; everything else is the Next.js app.
+# /api, /admin, /static and /iclock (attendance machines, docs/BIOMETRIC.md) go straight to Django; everything else is the Next.js app.
 {
 	email {$ACME_EMAIL}
 }
@@ -19,7 +19,7 @@
 		-Server
 	}
 
-	@django path /api/* /admin/* /static/*
+	@django path /api/* /admin/* /static/* /iclock/*
 	handle @django {
 		reverse_proxy backend:8000
 	}

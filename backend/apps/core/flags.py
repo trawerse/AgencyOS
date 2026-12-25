@@ -19,6 +19,7 @@ DEFAULT_FLAGS = [
     ("integrations.sms", "SMS gateway", "Requires a contracted SMS provider."),
     ("integrations.razorpay", "Razorpay payments", "Payment links and webhook reconciliation."),
     ("integrations.meta-leads", "Meta lead ads", "Import leads from Facebook and Instagram forms."),
+    ("integrations.biometric", "Attendance devices", "eSSL/ZKTeco machines send punches to attendance."),
     ("mobile-app", "Mobile app access", "Allow sign-in from the mobile app."),
 ]
 

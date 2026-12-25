@@ -8,16 +8,19 @@ from django.utils import timezone
 from .models import LeaveRequest
 
 
+def shift_for(user):
+    """The person's shift, else the default one, else None."""
+    from apps.hr.models import EmployeeProfile, Shift
+
+    shift_id = EmployeeProfile.objects.filter(user=user).values_list("shift", flat=True).first()
+    return (Shift.objects.filter(pk=shift_id, is_active=True).first() if shift_id
+            else Shift.objects.filter(is_default=True, is_active=True).first())
+
+
 def workday_start(day: date, user=None) -> datetime:
     """When the person's working day starts; checking in after it is late. The person's shift (HR) sets it,
     including its grace minutes; without one, the company default ``WORKDAY_START``."""
-    shift = None
-    if user is not None:
-        from apps.hr.models import EmployeeProfile, Shift
-
-        shift_id = EmployeeProfile.objects.filter(user=user).values_list("shift", flat=True).first()
-        shift = (Shift.objects.filter(pk=shift_id, is_active=True).first() if shift_id
-                 else Shift.objects.filter(is_default=True, is_active=True).first())
+    shift = shift_for(user) if user is not None else None
     if shift is not None:
         return timezone.make_aware(datetime.combine(day, shift.start_time)) + timedelta(minutes=shift.grace_minutes)
     hh, mm = (int(x) for x in settings.AGENCY["WORKDAY_START"].split(":"))

@@ -11,6 +11,7 @@ from apps.automation import views as automation
 from apps.crm import dashboards as crm_dash
 from apps.crm import views as crm
 from apps.marketing import views as marketing
+from apps.attendance import device_views
 from apps.attendance import views as attendance
 from apps.clients.views import ClientViewSet
 from apps.core import views as core
@@ -56,6 +57,10 @@ router.register("checklist", projects.ChecklistItemViewSet, basename="checklist"
 router.register("comments", projects.CommentViewSet, basename="comment")
 router.register("time-entries", timesheets.TimeEntryViewSet, basename="time-entry")
 router.register("timesheets", timesheets.TimesheetViewSet, basename="timesheet")
+# Before "attendance", whose detail route would otherwise match these names.
+router.register("attendance/devices", device_views.DeviceViewSet, basename="attendance-device")
+router.register("attendance/enrolments", device_views.EnrolmentViewSet, basename="attendance-enrolment")
+router.register("attendance/punches", device_views.PunchViewSet, basename="attendance-punch")
 router.register("attendance", attendance.AttendanceViewSet, basename="attendance")
 router.register("leave", attendance.LeaveRequestViewSet, basename="leave")
 router.register("saved-views", core.SavedViewViewSet, basename="saved-view")
@@ -229,6 +234,8 @@ api = [
 urlpatterns = [
     path("api/", include(api)),
     path("admin/", admin.site.urls),
+    # Attendance machines (eSSL/ZKTeco push protocol). The paths are fixed by the machines' firmware.
+    re_path(r"^iclock/(?P<endpoint>[a-z]+)(?:\.aspx)?$", device_views.push),
 ]
 
 if settings.FRONTEND_DIR:

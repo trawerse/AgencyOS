@@ -108,7 +108,7 @@ function Mine() {
                   <Td className="tabular">{fmtTime(a.check_out)}</Td>
                   <Td align="right">{a.worked_minutes ? fmtMinutes(a.worked_minutes) : "—"}</Td>
                   <Td><Badge tone={ATTENDANCE_STATUS[a.status].tone}>{ATTENDANCE_STATUS[a.status].label}</Badge></Td>
-                  <Td className="text-muted">{a.mode === "REMOTE" ? "Remote" : "Office"}</Td>
+                  <Td className="text-muted">{a.source === "DEVICE" ? "Biometric" : a.mode === "REMOTE" ? "Remote" : "Office"}</Td>
                   <Td className="max-w-56 truncate text-muted">{a.note || (a.edited_by ? `Corrected by ${a.edited_by.full_name}` : "")}</Td>
                 </Tr>
               ))}
@@ -157,7 +157,7 @@ function TeamBoard() {
                   <Td className="tabular">{fmtTime(r.record?.check_in)}</Td>
                   <Td className="tabular">{fmtTime(r.record?.check_out)}</Td>
                   <Td align="right">{r.record?.worked_minutes ? fmtMinutes(r.record.worked_minutes) : "—"}</Td>
-                  <Td className="text-muted">{r.record ? (r.record.mode === "REMOTE" ? "Remote" : "Office") : "—"}</Td>
+                  <Td className="text-muted">{r.record ? (r.record.source === "DEVICE" ? "Biometric" : r.record.mode === "REMOTE" ? "Remote" : "Office") : "—"}</Td>
                   {me.capabilities.edit_attendance && (
                     <Td align="right">{r.record && <Button variant="ghost" size="icon-sm" aria-label="Correct attendance" onClick={() => setEditing(r.record)}><PencilSimpleIcon /></Button>}</Td>
                   )}

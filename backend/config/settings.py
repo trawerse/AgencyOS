@@ -291,6 +291,8 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
     CSRF_COOKIE_SECURE = env_bool("SECURE_COOKIES", True)
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
+    # Many attendance machines speak plain HTTP only and don't follow redirects (docs/BIOMETRIC.md).
+    SECURE_REDIRECT_EXEMPT = [r"^iclock/"]
     SECURE_HSTS_SECONDS = env_int("SECURE_HSTS_SECONDS", 0)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
@@ -384,6 +386,9 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Trawerse ERP <no-reply@fyndbiz.local>")
 APP_URL = env("APP_URL", "http://localhost:3005").rstrip("/")
+
+# The address typed into attendance machines, shown in Settings → Attendance devices (docs/BIOMETRIC.md).
+DEVICE_PUSH_URL = env("DEVICE_PUSH_URL", APP_URL).rstrip("/")
 
 # Online payments (Part C.20). Without keys, payment links run in test mode against the app's own /pay page.
 RAZORPAY_KEY_ID = env("RAZORPAY_KEY_ID", "")

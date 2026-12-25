@@ -246,6 +246,12 @@ Default matrix (A1.20):
 | A4.14 | Payroll runs are company-wide, one per month, never for a future month. A run is computed, submitted, approved (posting salary expense and payables), then paid from a bank account. People without an approved salary or with no paid days are left out and listed. | — |
 | A4.15 | Salary structures need approval and take effect from their date; nobody sets their own salary. PAN and bank account numbers are encrypted at rest and shown as the last four digits only. | Roles → field access. |
 
+### Attendance devices
+
+| # | Assumption | How to change |
+|---|---|---|
+| A4.26 | **Biometric machines** (eSSL/ZKTeco) push punches to `/iclock/`. First punch is check-in, last is check-out. The protocol has no authentication, so machines need HR approval and can be tied to an internet address. Fingerprints and photos are never stored. See [`BIOMETRIC.md`](BIOMETRIC.md). | Settings → Attendance devices; `integrations.biometric` flag. |
+
 ### Payments, reminders, portal and commissions (Part C.20–C.22, C.24)
 
 | # | Assumption | How to change |
