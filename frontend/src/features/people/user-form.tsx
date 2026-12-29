@@ -50,6 +50,7 @@ export function UserFormDialog({ open, onOpenChange, user }: { open: boolean; on
       qc.invalidateQueries({ queryKey: ["users"] });
       qc.invalidateQueries({ queryKey: ["user"] });
       qc.invalidateQueries({ queryKey: ["people-picker"] });
+      qc.invalidateQueries({ queryKey: ["attendance"] });
       qc.invalidateQueries({ queryKey: ["departments"] });
       onOpenChange(false);
     },

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { addMonths, endOfMonth, format, startOfMonth } from "date-fns";
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon, PencilSimpleIcon } from "@phosphor-icons/react";
 import { api, errorMessage } from "@/lib/api";
 import { fmtDate, fmtMinutes, fmtTime, isoDate, toDate } from "@/lib/format";
 import { ATTENDANCE_STATUS } from "@/lib/meta";
@@ -16,7 +16,7 @@ import { EmptyState, Skeleton } from "@/components/ui/misc";
 interface Scan { id: number; date: string; at: string; device: string }
 
 /** One person's month: each day's in, out, lateness and overtime, with every scan behind it. */
-export function PersonLog({ person, date, onClose }: { person: { id: number; full_name: string }; date: string; onClose: () => void }) {
+export function PersonLog({ person, date, onClose, onEdit }: { person: { id: number; full_name: string }; date: string; onClose: () => void; onEdit?: () => void }) {
   const [month, setMonth] = useState(startOfMonth(toDate(date)));
   const range = { date_from: isoDate(month), date_to: isoDate(endOfMonth(month)) };
   const days = useQuery({
@@ -36,7 +36,8 @@ export function PersonLog({ person, date, onClose }: { person: { id: number; ful
   const late = [...records.values()].filter((r) => r.late_minutes > 0).length;
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()} title={person.full_name} description="Attendance and every scan from the machine">
+    <Dialog open onOpenChange={(o) => !o && onClose()} title={person.full_name} description="Attendance and every scan from the machine"
+      footer={onEdit && <Button onClick={onEdit}><PencilSimpleIcon /> Edit employee</Button>}>
       <div className="mb-3 flex flex-wrap items-center gap-1">
         <Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><CaretLeftIcon /></Button>
         <span className="min-w-32 text-center font-medium">{format(month, "MMMM yyyy")}</span>

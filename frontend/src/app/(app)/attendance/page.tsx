@@ -5,14 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays, format, startOfMonth, endOfMonth, addMonths } from "date-fns";
 import {
-  CalendarCheckIcon, CaretLeftIcon, CaretRightIcon, LaptopIcon, PencilSimpleIcon, SignInIcon, SignOutIcon,
+  CalendarCheckIcon, CaretLeftIcon, CaretRightIcon, LaptopIcon, PencilSimpleIcon, PlusIcon, SignInIcon, SignOutIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { fmtDate, fmtMinutes, fmtTime, isoDate, toDate } from "@/lib/format";
 import { ATTENDANCE_STATUS, LEAVE_TYPE } from "@/lib/meta";
 import { hasPermission, useMe } from "@/lib/session";
-import type { AttendanceRecord, AttendanceStatus, LeaveType, Paginated } from "@/lib/types";
+import type { AttendanceRecord, AttendanceStatus, LeaveType, Paginated, User } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import { EmptyState, PageHeader, Segmented, Skeleton, ViewBar } from "@/componen
 import { Table, Td, Th, Tr } from "@/components/ui/table";
 import { useCheckInOut, useTodayAttendance } from "@/components/shell/check-in";
 import { PersonLog } from "@/features/attendance/person-log";
+import { UserFormDialog } from "@/features/people/user-form";
 
 export default function AttendancePage() {
   const me = useMe();
@@ -30,7 +31,7 @@ export default function AttendancePage() {
   const pathname = usePathname();
   const params = useSearchParams();
   const canTeam = me.capabilities.view_team_attendance;
-  const view = canTeam && params.get("view") === "team" ? "team" : "mine";
+  const view = canTeam && params.get("view") !== "mine" ? "team" : "mine";
   return (
     <div>
       <PageHeader icon={<CalendarCheckIcon />} title="Attendance" description={view === "team" ? "Who's in, who's late and who's away." : "Your check-ins and working hours."}>
@@ -132,6 +133,9 @@ function TeamBoard() {
   const [editing, setEditing] = useState<AttendanceRecord | null>(null);
   const [open, setOpen] = useState<BoardRow["user"] | null>(null);
   const [search, setSearch] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [editId, setEditId] = useState<number | null>(null);
+  const person = useQuery({ queryKey: ["user", editId], queryFn: () => api.get<User>(`/users/${editId}`), enabled: editId !== null });
   const q = useQuery({ queryKey: ["attendance", "board", date], queryFn: () => api.get<Board>("/attendance/board", { date }) });
   const s = q.data?.summary;
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
@@ -147,6 +151,7 @@ function TeamBoard() {
         <Button variant="ghost" size="icon" aria-label="Next day" disabled={date >= isoDate(new Date())} onClick={() => setDate(isoDate(addDays(toDate(date), 1)))}><CaretRightIcon /></Button>
         <Button variant="ghost" size="sm" onClick={() => setDate(isoDate(new Date()))}>Today</Button>
         <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or department" aria-label="Search people" className="ml-auto h-7 w-64" />
+        {hasPermission(me, "people.create") && <Button variant="primary" size="sm" onClick={() => setAdding(true)}><PlusIcon /> Add employee</Button>}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         <StatCard hue="green" label="Present" value={s?.present ?? "–"} tone="good" />
@@ -157,11 +162,12 @@ function TeamBoard() {
       </div>
       <div>
         {!q.data ? <Skeleton className="h-60" /> : rows.length === 0 ? <EmptyState title="Nobody matches" description="Try another name or department." /> : (
-          <Table hide={{ sm: [6, 7], md: [2, 8, 9], xl: [2] }}>
-            <thead><tr><Th>Person</Th><Th>Department</Th><Th>Status</Th><Th>In</Th><Th>Out</Th><Th align="right">Late</Th><Th align="right">Overtime</Th><Th align="right">Worked</Th><Th>Mode</Th>{me.capabilities.edit_attendance && <Th />}</tr></thead>
+          <Table hide={{ sm: [7, 8], md: [3, 9, 10], xl: [3] }}>
+            <thead><tr><Th>No.</Th><Th>Person</Th><Th>Department</Th><Th>Status</Th><Th>In</Th><Th>Out</Th><Th align="right">Late</Th><Th align="right">Overtime</Th><Th align="right">Worked</Th><Th>Mode</Th>{me.capabilities.edit_attendance && <Th />}</tr></thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.map((r, i) => (
                 <Tr key={r.user.id}>
+                  <Td className="text-muted tabular">{i + 1}</Td>
                   <Td><button type="button" onClick={() => setOpen(r.user)} aria-label={`Show the attendance log for ${r.user.full_name}`} className="group flex items-center gap-2 text-left whitespace-nowrap"><Avatar user={r.user} size="sm" /><span className="font-medium group-hover:underline">{r.user.full_name}</span><span className="hidden text-[12px] text-muted xl:inline">{r.user.job_title}</span></button></Td>
                   <Td className="text-muted">{r.user.department ?? "—"}</Td>
                   <Td><Badge tone={ATTENDANCE_STATUS[r.state].tone}>{r.state === "ON_LEAVE" && r.leave_type ? `${LEAVE_TYPE[r.leave_type]} leave` : ATTENDANCE_STATUS[r.state].label}</Badge></Td>
@@ -180,7 +186,10 @@ function TeamBoard() {
           </Table>
         )}
       </div>
-      {open && <PersonLog key={open.id} person={open} date={date} onClose={() => setOpen(null)} />}
+      {open && <PersonLog key={open.id} person={open} date={date} onClose={() => setOpen(null)}
+        onEdit={hasPermission(me, "people.edit") ? () => { setEditId(open.id); setOpen(null); } : undefined} />}
+      <UserFormDialog open={adding} onOpenChange={setAdding} />
+      <UserFormDialog open={editId !== null && !!person.data} onOpenChange={(o) => !o && setEditId(null)} user={person.data} />
       <CorrectionDialog record={editing} onClose={() => setEditing(null)} />
     </div>
   );
