@@ -28,9 +28,37 @@ class RulesTests(BiometricFixture):
         rec = AttendanceRecord.objects.get(user=self.dev1 if pin == "7" else self.dev2, date=day)
         return rec.status, rec.late_minutes, rec.early_minutes, rec.overtime_minutes
 
-    def test_late_is_half_day_but_the_whole_minute_counts(self):
+    def test_a_little_late_is_only_marked_and_the_whole_minute_counts(self):
         self.assertEqual(self.day("7", "09:30:59", "18:00:00"), ("PRESENT", 0, 0, 0))
-        self.assertEqual(self.day("8", "09:31:00", "18:00:00"), ("HALF_DAY", 1, 0, 30))
+        self.assertEqual(self.day("8", "09:31:00", "18:00:00"), ("LATE", 1, 0, 30))
+
+    def test_half_day_and_absent_windows(self):
+        cases = [
+            ("10:00:00", "18:00:00", "LATE"), ("10:01:00", "18:00:00", "HALF_DAY"),
+            ("10:01:00", "17:59:00", "ABSENT"),  # came late and didn't stay to the end
+            ("14:00:00", "18:00:00", "HALF_DAY"), ("14:01:00", "18:00:00", "ABSENT"),
+            ("17:09:00", "18:26:00", "ABSENT"),
+            ("09:00:00", "13:00:00", "HALF_DAY"), ("09:00:00", "12:59:00", "ABSENT"),
+        ]
+        for i, (start, end, want) in enumerate(cases):
+            with self.subTest(start=start, end=end):
+                self.assertEqual(self.day("7", start, end, date(2026, 6, 1) + timedelta(days=i))[0], want)
+
+    def test_going_to_lunch_is_not_leaving_early(self):
+        with mock.patch("django.utils.timezone.now", return_value=at("13:10")):
+            self.assertEqual(self.day("7", "09:20:00", "13:00:00"), ("PRESENT", 0, 0, 0))
+        with mock.patch("django.utils.timezone.now", return_value=at("18:20")):
+            close_days()
+        self.assertEqual((self.record().status, self.record().early_minutes), ("ABSENT", 300))
+        self.punch(("7", "2026-06-01 18:30:00"))
+        self.assertEqual(self.record().status, "PRESENT")
+
+    def test_board_points_out_missing_scans(self):
+        self.day("7", "17:09:00", "18:26:00")
+        self.day("8", "09:00:00")
+        rows = self.as_(self.hr).get(f"/api/attendance/board?date={DAY}").json()["rows"]
+        missing = {r["user"]["id"]: r["missing"] for r in rows}
+        self.assertEqual((missing[self.dev1.pk], missing[self.dev2.pk]), ("IN", "OUT"))
 
     def test_check_out_time_depends_on_gender(self):
         self.assertEqual(self.day("8", "09:00:00", "17:30:00"), ("PRESENT", 0, 0, 0))
@@ -42,7 +70,7 @@ class RulesTests(BiometricFixture):
 
     def test_no_punch_out(self):
         with mock.patch("django.utils.timezone.now", return_value=at("23:00")):
-            self.assertEqual(self.day("7", "09:45:00"), ("HALF_DAY", 15, 0, 0))
+            self.assertEqual(self.day("7", "09:45:00"), ("LATE", 15, 0, 0))
             self.assertEqual(close_days(), 0)  # could still punch out
         with mock.patch("django.utils.timezone.now", return_value=at("03:00", DAY + timedelta(days=1))):
             self.assertEqual((close_days(), close_days()), (1, 0))
@@ -50,7 +78,7 @@ class RulesTests(BiometricFixture):
         self.assertEqual(Notification.objects.get(recipient=self.dev1, title__startswith="No punch-out").title,
                          "No punch-out on 01 Jun: marked absent")
         self.punch(("7", "2026-06-01 18:05:00"))  # the machine had been offline
-        self.assertEqual(self.record().status, "HALF_DAY")
+        self.assertEqual(self.record().status, "LATE")
 
     def test_other_shifts_and_days_off(self):
         sunday = date(2026, 6, 7)
@@ -62,10 +90,10 @@ class RulesTests(BiometricFixture):
 
     def test_days_before_the_start_and_corrected_days_do_not_change(self):
         services.save_rules(None, {**RULES, "starts_on": None})
-        self.day("7", "09:45:00", "18:30:00")
+        self.day("7", "10:05:00", "18:30:00")
         d2 = DAY + timedelta(days=1)
-        self.day("7", "09:45:00", "18:30:00", d2)
-        self.day("8", "09:45:00", "18:30:00", d2)
+        self.day("7", "10:05:00", "18:30:00", d2)
+        self.day("8", "10:05:00", "18:30:00", d2)
         AttendanceRecord.objects.filter(user=self.dev2).update(edited_by=self.hr)
         c = self.as_(self.hr)
         self.assertEqual(c.put(URL, {**RULES, "starts_on": str(d2)}, format="json").status_code, 200)
@@ -84,6 +112,7 @@ class RulesTests(BiometricFixture):
         c = self.as_(self.hr)
         self.assertEqual(c.get(URL).json()["out_by_female"], "17:30")
         self.assertEqual(c.put(URL, {**RULES, "out_by": "08:00"}, format="json").status_code, 400)
+        self.assertEqual(c.put(URL, {**RULES, "half_day_by": "09:50"}, format="json").status_code, 400)
         self.assertEqual(c.put(URL, {**RULES, "in_by": "25:00"}, format="json").status_code, 400)
 
     def test_scan_log(self):

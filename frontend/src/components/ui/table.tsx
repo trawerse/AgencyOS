@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { CaretDownIcon, CaretUpDownIcon, CaretUpIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/cn";
 
 const BREAKPOINTS = { sm: 640, md: 768, lg: 1024, xl: 1280 } as const;
@@ -47,6 +48,19 @@ export function Th({ children, className, align = "left", icon }: { children?: R
       )}
     >
       {icon ? <span className="inline-flex items-center gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-subtle">{icon}{children}</span> : children}
+    </th>
+  );
+}
+
+/** Column header that sorts when clicked. `dir` is null while another column is sorted. */
+export function SortTh({ children, dir, onSort, align = "left" }: { children: React.ReactNode; dir: "asc" | "desc" | null; onSort: () => void; align?: "left" | "right" }) {
+  const Icon = dir === "asc" ? CaretUpIcon : dir === "desc" ? CaretDownIcon : CaretUpDownIcon;
+  return (
+    <th aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}
+      className={cn("h-10 px-3 text-[12px] font-medium whitespace-nowrap text-muted", align === "right" ? "text-right" : "text-left")}>
+      <button type="button" onClick={onSort} className={cn("-mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 hover:bg-hover", dir && "text-foreground")}>
+        {children}<Icon className={cn("size-3 shrink-0", !dir && "text-subtle")} aria-hidden />
+      </button>
     </th>
   );
 }

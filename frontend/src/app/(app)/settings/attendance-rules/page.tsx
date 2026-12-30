@@ -17,7 +17,8 @@ import { Section } from "@/features/settings/section";
 import { errorsOf, type Errors } from "@/features/it/common";
 
 interface Rules {
-  starts_on: string | null; in_by: string; out_by: string; out_by_female: string; late: "HALF_DAY" | "LATE"; early: "HALF_DAY" | "NONE";
+  starts_on: string | null; in_by: string; out_by: string; out_by_female: string; late: "HALF_DAY" | "LATE"; early: "HALF_DAY" | "ABSENT" | "NONE";
+  late_half_after: number; half_day_by: string; half_day_min: number;
   no_punch_out: "ABSENT" | "HALF_DAY" | "NONE"; overtime_after: number;
 }
 const KEY = ["attendance-rules"];
@@ -40,7 +41,9 @@ function RulesForm({ rules }: { rules: Rules }) {
   const [errors, setErrors] = useState<Errors>({});
   const set = (k: keyof Rules) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
   const save = useMutation({
-    mutationFn: () => api.put<Rules>("/attendance/rules", { ...f, overtime_after: Number(f.overtime_after) }),
+    mutationFn: () => api.put<Rules>("/attendance/rules", {
+      ...f, overtime_after: Number(f.overtime_after), late_half_after: Number(f.late_half_after), half_day_min: Number(f.half_day_min),
+    }),
     meta: { form: true },
     onSuccess: (r) => { toast.success("Attendance rules saved"); setErrors({}); qc.setQueryData(KEY, r); qc.invalidateQueries({ queryKey: ["attendance"] }); },
     onError: (e) => setErrors(errorsOf(e)),
@@ -59,8 +62,11 @@ function RulesForm({ rules }: { rules: Rules }) {
         <Field label="Check in by" error={errors.in_by} hint="A minute later is late"><Input type="time" value={f.in_by} onChange={set("in_by")} /></Field>
         <Field label="Check out from: women" error={errors.out_by_female}><Input type="time" value={f.out_by_female} onChange={set("out_by_female")} /></Field>
         <Field label="Check out from: men and everyone else" error={errors.out_by}><Input type="time" value={f.out_by} onChange={set("out_by")} /></Field>
-        <Field label="Late check-in" error={errors.late}><Select value={f.late} onChange={set("late")}><option value="HALF_DAY">Half day</option><option value="LATE">Mark late only</option></Select></Field>
-        <Field label="Leaving early" error={errors.early}><Select value={f.early} onChange={set("early")}><option value="HALF_DAY">Half day</option><option value="NONE">Show the minutes only</option></Select></Field>
+        <Field label="Late, with no pay cut, for up to (minutes)" error={errors.late_half_after} hint="Also covers the queue at the machine"><Input type="number" min={0} max={240} value={f.late_half_after} onChange={set("late_half_after")} /></Field>
+        <Field label="Later than that" error={errors.late}><Select value={f.late} onChange={set("late")}><option value="HALF_DAY">Half day, if they stay to the end</option><option value="LATE">Mark late only</option></Select></Field>
+        <Field label="Last check-in for a half day" error={errors.half_day_by} hint="Anyone whose first scan is later is absent"><Input type="time" value={f.half_day_by} onChange={set("half_day_by")} /></Field>
+        <Field label="Came on time but left early" error={errors.early} hint="Decided once their check-out time has passed, so lunch scans don't count"><Select value={f.early} onChange={set("early")}><option value="HALF_DAY">Half day</option><option value="ABSENT">Absent</option><option value="NONE">Show the minutes only</option></Select></Field>
+        <Field label="Leaving early needs at least (minutes worked)" error={errors.half_day_min} hint="Less than this is absent. 240 = 4 hours"><Input type="number" min={0} max={720} value={f.half_day_min} onChange={set("half_day_min")} /></Field>
         <Field label="No check-out by the end of the day" error={errors.no_punch_out} hint="Applies to late and half days too"><Select value={f.no_punch_out} onChange={set("no_punch_out")}><option value="ABSENT">Absent</option><option value="HALF_DAY">Half day</option><option value="NONE">Do nothing</option></Select></Field>
         <Field label="Overtime counts after (minutes)" error={errors.overtime_after} hint="Shown and totalled, not paid automatically"><Input type="number" min={0} max={480} value={f.overtime_after} onChange={set("overtime_after")} /></Field>
       </div>

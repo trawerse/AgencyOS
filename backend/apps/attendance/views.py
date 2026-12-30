@@ -172,6 +172,8 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
             l.user_id: l for l in LeaveRequest.objects.filter(
                 status=LeaveRequest.Status.APPROVED, start_date__lte=day, end_date__gte=day, user__in=people)
         }
+        r = services.rules()
+        ruled, window = services.rules_apply(r, day), services.half_day_window(r)
         rows, summary = [], {"present": 0, "late": 0, "on_leave": 0, "not_in": 0, "remote": 0}
         for person in people:
             rec, leave = records.get(person.pk), leaves.get(person.pk)
@@ -191,6 +193,10 @@ class AttendanceViewSet(mixins.ListModelMixin, mixins.UpdateModelMixin, viewsets
                 "state": state,
                 "record": AttendanceSerializer(rec).data if rec else None,
                 "leave_type": leave.leave_type if leave else None,
+                # One machine can't tell in from out, so HR should look at days that seem to lack a scan.
+                "missing": None if leave or not rec or rec.edited_by_id or not rec.check_in else
+                           "IN" if ruled and rec.late_minutes > window else
+                           "OUT" if not rec.check_out and day < timezone.localdate() else None,
             })
         order = {"LATE": 1, "PRESENT": 0, "HALF_DAY": 2, "ON_LEAVE": 3, "NOT_IN": 4}
         rows.sort(key=lambda r: (order.get(r["state"], 5), r["user"]["full_name"]))

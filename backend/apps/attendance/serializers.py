@@ -3,7 +3,7 @@ from rest_framework import serializers
 from apps.accounts.serializers import UserMiniSerializer
 
 from .models import AttendanceRecord, LeaveRequest
-from .services import can_review_leave
+from .services import RULE_DEFAULTS, can_review_leave
 
 
 class AttendanceSerializer(serializers.ModelSerializer):
@@ -33,7 +33,10 @@ class AttendanceRulesSerializer(serializers.Serializer):
     out_by = serializers.RegexField(TIME)
     out_by_female = serializers.RegexField(TIME)
     late = serializers.ChoiceField(["HALF_DAY", "LATE"])
-    early = serializers.ChoiceField(["HALF_DAY", "NONE"])
+    late_half_after = serializers.IntegerField(min_value=0, max_value=240, default=RULE_DEFAULTS["late_half_after"])
+    half_day_by = serializers.RegexField(TIME, default=RULE_DEFAULTS["half_day_by"])
+    early = serializers.ChoiceField(["HALF_DAY", "ABSENT", "NONE"])
+    half_day_min = serializers.IntegerField(min_value=0, max_value=720, default=RULE_DEFAULTS["half_day_min"])
     no_punch_out = serializers.ChoiceField(["ABSENT", "HALF_DAY", "NONE"])
     overtime_after = serializers.IntegerField(min_value=0, max_value=480)
 
@@ -41,6 +44,11 @@ class AttendanceRulesSerializer(serializers.Serializer):
         for f in ("out_by", "out_by_female"):
             if attrs[f] <= attrs["in_by"]:
                 raise serializers.ValidationError({f: "Must be later than the check-in time."})
+            if attrs["half_day_by"] >= attrs[f]:
+                raise serializers.ValidationError({"half_day_by": "Must be earlier than the check-out times."})
+        h, m = map(int, attrs["in_by"].split(":"))
+        if attrs["half_day_by"] <= "%02d:%02d" % divmod(h * 60 + m + attrs["late_half_after"], 60):
+            raise serializers.ValidationError({"half_day_by": "Must be later than the time a late arrival becomes a half day."})
         attrs["starts_on"] = attrs["starts_on"].isoformat() if attrs["starts_on"] else None
         return attrs
 

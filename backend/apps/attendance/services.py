@@ -68,7 +68,10 @@ RULE_DEFAULTS = {
     "starts_on": None,  # days before this keep the shift's own rules; None = switched off
     "in_by": "09:30", "out_by": "18:00", "out_by_female": "17:30",
     "late": "HALF_DAY",  # or LATE: mark only
-    "early": "HALF_DAY",  # or NONE
+    "late_half_after": 30,  # minutes late that are only marked; later than that is what "late" says
+    "half_day_by": "14:00",  # first scan later than this = absent
+    "early": "HALF_DAY",  # or ABSENT, NONE
+    "half_day_min": 240,  # leaving early with less than this many minutes worked = absent
     "no_punch_out": "ABSENT",  # or HALF_DAY, NONE
     "overtime_after": 30,  # minutes past the end before any of it counts
 }
@@ -106,6 +109,15 @@ def turnover(shift) -> int:
     return max(0, ((end if end <= start else end - 1440) + start) // 2)
 
 
+def _clock(v: str) -> int:
+    return int(v[:2]) * 60 + int(v[3:])
+
+
+def half_day_window(r: dict) -> int:
+    """Minutes after the latest on-time check-in at which even a half day is lost. The same length on every shift."""
+    return _clock(r["half_day_by"]) - _clock(r["in_by"])
+
+
 def _at(day: date, minutes: int) -> datetime:
     return timezone.make_aware(datetime.combine(day, datetime.min.time()) + timedelta(minutes=minutes))
 
@@ -119,14 +131,31 @@ def day_hours(user, day: date, shift, r: dict) -> tuple[datetime, datetime]:
         from apps.hr.models import EmployeeProfile
 
         gender = EmployeeProfile.objects.filter(user=user).values_list("gender", flat=True).first() or ""
-        start, end = (int(v[:2]) * 60 + int(v[3:]) for v in (
-            r["in_by"], r["out_by_female"] if gender.lower() == "female" else r["out_by"]))
+        start = _clock(r["in_by"])
+        end = _clock(r["out_by_female"] if gender.lower() == "female" else r["out_by"])
         late_after = _at(day, start)
     return late_after, _at(day, end if end > start else end + 1440)
 
 
+def _ruled_status(r: dict, late: int, early: bool, worked: int):
+    """Status under the rules. ``late`` is in minutes; ``early`` is only true once the day's end has passed."""
+    S = AttendanceRecord.Status
+    if late > half_day_window(r):
+        return S.ABSENT  # too late even for the afternoon half
+    half = r["late"] == "HALF_DAY" and late > r["late_half_after"]
+    if early:
+        if worked < r["half_day_min"] or r["early"] == "ABSENT" or (half and r["early"] != "NONE"):
+            return S.ABSENT  # a half day for coming late is only earned by staying to the end
+        if r["early"] == "HALF_DAY":
+            return S.HALF_DAY
+    return S.HALF_DAY if half else S.LATE if late else S.PRESENT
+
+
 def judge(rec: AttendanceRecord, r: dict | None = None, *, keep_status: bool = False) -> None:
-    """Work out status, lateness and overtime from the day's times (not saved)."""
+    """Work out status, lateness and overtime from the day's times (not saved).
+
+    With one machine for both directions the last scan so far may only be someone going to lunch, so under the
+    rules leaving early is not decided until the person's finishing time has passed."""
     if rec.check_in is None:
         rec.late_minutes = rec.early_minutes = rec.overtime_minutes = 0
         return
@@ -141,25 +170,24 @@ def judge(rec: AttendanceRecord, r: dict | None = None, *, keep_status: bool = F
         return min(max(0, int(delta.total_seconds() // 60)), 32767)
 
     late = arrived > late_after
-    early = left is not None and left < ends
+    early = left is not None and left < ends and (not on or timezone.now() >= ends)
     over = minutes(left - ends) if left else 0
     rec.late_minutes = minutes(arrived - late_after)
-    rec.early_minutes = minutes(ends - left) if left else 0
+    rec.early_minutes = minutes(ends - left) if early else 0
     rec.overtime_minutes = over if over >= r["overtime_after"] else 0
     if on and shift is not None and rec.date.weekday() in (shift.weekly_offs or []):
         # Coming in on a day off is never held against anyone.
-        late = early = False
         rec.late_minutes = rec.early_minutes = 0
         status = S.PRESENT
-    else:
-        status = S.LATE if late else S.PRESENT
-        if on and ((late and r["late"] == "HALF_DAY") or (early and r["early"] == "HALF_DAY")):
-            status = S.HALF_DAY
-        if left and rec.worked_minutes < settings.AGENCY["HALF_DAY_MINUTES"]:
-            status = S.HALF_DAY
-        if on and left is None and r["no_punch_out"] != "NONE" and (
+    elif on:
+        status = _ruled_status(r, rec.late_minutes, early, rec.worked_minutes)
+        if left is None and status != S.ABSENT and r["no_punch_out"] != "NONE" and (
                 timezone.now() >= _at(rec.date + timedelta(days=1), turnover(shift))):
             status = S(r["no_punch_out"])
+    else:
+        status = S.LATE if late else S.PRESENT
+        if left and rec.worked_minutes < settings.AGENCY["HALF_DAY_MINUTES"]:
+            status = S.HALF_DAY
     if not keep_status:
         rec.status = status
 
